@@ -1,41 +1,38 @@
 spring:
+  application:
+    name: training-plan-api
+
+  # disabilitiamo il config server per sviluppo locale (se non lo usi)
+  cloud:
+    config:
+      enabled: false
+
+  # Datasource Postgres (profilo postgres o default se vuoi)
   datasource:
     url: jdbc:postgresql://localhost:5432/trainingdb
     username: postgres
     password: changeme
     driver-class-name: org.postgresql.Driver
+
+  # JPA defaults (override nei profili se serve)
   jpa:
+    show-sql: true
     hibernate:
-      ddl-auto: validate   # usare 'validate' in prod, 'update' solo in dev se necessario
+      ddl-auto: validate   # use 'validate' in prod; 'update' only in dev if necessary
     properties:
       hibernate:
         format_sql: true
         jdbc:
           time_zone: UTC
+
+  # Flyway (enabled se Postgres disponibile)
   flyway:
     enabled: true
     locations: classpath:db/migration
     baseline-on-migrate: true
 
-# Actuator / management
 management:
   endpoints:
     web:
       exposure:
         include: health,info,prometheus
-  metrics:
-    enable:
-      all: true
-
-# springdoc (opzionale)
-springdoc:
-  api-docs:
-    path: /v3/api-docs
-  swagger-ui:
-    path: /swagger-ui.html
-
-# JWT Configuration
-jwt:
-  secret: "your-super-secret-key-that-is-at-least-256-bits-long-for-hs256" # IMPORTANT: Use environment variables or a secret manager in production
-  issuer: "it.hyperfit"
-  expiration-ms: 86400000 # 24 hours
