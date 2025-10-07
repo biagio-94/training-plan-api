@@ -1,0 +1,1443 @@
+openapi: 3.0.3
+info:
+  title: API Training Plan - Creazione Training Plan Automatici (pulito)
+  version: "1.4.1"
+  description: >
+    API per la creazione e gestione di piani di allenamento strutturati.
+    Versione ripulita e riallineata alla DOC "Creazione Programma — Specifiche Flow, UX e Vocabolario (PT)".
+servers:
+  - url: https://hyperfit.it/v1
+    description: Server di produzione
+
+tags:
+  - name: TrainingPlans
+    description: Operazioni su training plan (start, update, info, preview, delete)
+  - name: MacroCycles
+    description: Creazione / aggiornamento / eliminazione di macrocicli (fasi)
+  - name: Workouts
+    description: Creazione e gestione workout e loro esercizi / assegnazioni
+  - name: ExerciseLibrary
+    description: Gestione della libreria di esercizi configurati dall'utente
+  - name: Exercises
+    description: Ricerca e recupero esercizi dalla libreria pubblica
+  - name: Progressions
+    description: Tipi di progressione e regole applicabili
+  - name: UserSettings
+    description: Impostazioni preferenze utente (session limit, ecc.)
+
+security:
+  - bearerAuth: []
+
+paths:
+  /training-plans/start:
+    post:
+      tags:
+        - TrainingPlans
+      summary: Crea/inizia un nuovo training plan (flow Start)
+      description: >
+        Avvia la creazione di un training plan con i dati principali della schermata "Creazione Programma".
+        Restituisce l'id del piano (`trainingPlanId`) da usare per tutte le chiamate successive.
+      operationId: startTrainingPlan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartTrainingPlanRequest'
+      responses:
+        '201':
+          description: Training plan creato con successo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StartTrainingPlanResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /training-plans/{trainingPlanId}:
+    get:
+      tags:
+        - TrainingPlans
+      summary: Recupera un training plan completo (per editing o visualizzazione)
+      operationId: getTrainingPlan
+      parameters:
+        - name: trainingPlanId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Training plan completo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingPlan'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    patch:
+      tags:
+        - TrainingPlans
+      summary: Aggiornamento parziale del training plan (salvataggi incrementali)
+      operationId: patchTrainingPlan
+      parameters:
+        - name: trainingPlanId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTrainingPlanRequest'
+      responses:
+        '200':
+          description: Training plan parzialmente aggiornato
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingPlan'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      tags:
+        - TrainingPlans
+      summary: Elimina interamente un training plan (irreversibile)
+      operationId: deleteTrainingPlan
+      parameters:
+        - name: trainingPlanId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Training plan eliminato con successo
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /training-plans/{trainingPlanId}/info:
+    get:
+      tags:
+        - TrainingPlans
+      summary: Recupera le informazioni sintetiche del training plan (per UI contestuale)
+      operationId: getTrainingPlanInfo
+      parameters:
+        - name: trainingPlanId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Informazioni sintetiche del training plan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingPlanInfo'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /training-plans/{trainingPlanId}/preview:
+    get:
+      tags:
+        - TrainingPlans
+      summary: Genera un'anteprima completa del training plan (Preview)
+      operationId: generateTrainingPlanPreview
+      parameters:
+        - name: trainingPlanId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Anteprima del piano generata con successo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingPlanPreview'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /training-plans/{trainingPlanId}/macrocycles:
+    put:
+      tags:
+        - MacroCycles
+      summary: Sostituisce la lista di macrocicli (fasi) del training plan
+      description: >
+        Usato quando la UI salva la lista di fasi (nome, focus, startMicrocycle, endMicrocycle).
+        Il backend valida sovrapposizioni e coerenza con il numero totale di microcicli.
+      operationId: replaceMacroCycles
+      parameters:
+        - name: trainingPlanId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                macrocycles:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/CreateMacroCycleRequest'
+      responses:
+        '200':
+          description: Macrocycles aggiornati
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MacroCycle'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    post:
+      tags:
+        - MacroCycles
+      summary: Aggiunge un singolo macrociclo al training plan
+      operationId: createMacroCycle
+      parameters:
+        - name: trainingPlanId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMacroCycleRequest'
+      responses:
+        '201':
+          description: Macrociclo creato
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MacroCycle'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /macrocycles/{macroCycleId}:
+    patch:
+      tags:
+        - MacroCycles
+      summary: Aggiornamento parziale di un macrociclo (focus, dates, lengthMicrocycles)
+      operationId: patchMacroCycle
+      parameters:
+        - name: macroCycleId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateMacroCycleRequest'
+      responses:
+        '200':
+          description: Macrociclo aggiornato
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MacroCycle'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      tags:
+        - MacroCycles
+      summary: Elimina un macrociclo
+      operationId: deleteMacroCycle
+      parameters:
+        - name: macroCycleId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Macrociclo eliminato con successo
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /training-plans/{trainingPlanId}/workouts:
+    post:
+      tags:
+        - Workouts
+      summary: Crea un workout (giornata) all'interno di un training plan
+      operationId: createWorkout
+      parameters:
+        - name: trainingPlanId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateWorkoutRequest'
+      responses:
+        '201':
+          description: Workout creato
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workout'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /workouts/{workoutId}:
+    patch:
+      tags:
+        - Workouts
+      summary: Aggiorna metadati del workout (nome, dayIndex, notes)
+      operationId: patchWorkout
+      parameters:
+        - name: workoutId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateWorkoutRequest'
+      responses:
+        '200':
+          description: Workout aggiornato
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workout'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    delete:
+      tags:
+        - Workouts
+      summary: Elimina un workout dal training plan
+      operationId: deleteWorkout
+      parameters:
+        - name: workoutId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Workout eliminato con successo
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /workouts/{workoutId}/exercises:
+    post:
+      tags:
+        - Workouts
+      summary: Aggiunge uno o più esercizi a un workout (con configurazioni)
+      operationId: addExercisesToWorkout
+      parameters:
+        - name: workoutId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddExercisesToWorkoutRequest'
+      responses:
+        '200':
+          description: Esercizi associati al workout (workout aggiornato)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workout'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    patch:
+      tags:
+        - Workouts
+      summary: Aggiorna la lista completa di esercizi di un workout (riordino/parametri)
+      operationId: updateExercisesInWorkout
+      parameters:
+        - name: workoutId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateExercisesInWorkoutRequest'
+      responses:
+        '200':
+          description: Esercizi aggiornati nel workout
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workout'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /workouts/{workoutId}/exercises/{workoutExerciseId}:
+    delete:
+      tags:
+        - Workouts
+      summary: Rimuove una specifica istanza di esercizio da un workout
+      operationId: removeExerciseFromWorkout
+      parameters:
+        - name: workoutId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: workoutExerciseId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Esercizio rimosso con successo
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /training-plans/{trainingPlanId}/assignments:
+    post:
+      tags:
+        - Workouts
+      summary: Assegna in blocco esercizi configurati ai workout (bulk)
+      operationId: assignExercisesToWorkouts
+      parameters:
+        - name: trainingPlanId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignExercisesRequest'
+      responses:
+        '200':
+          description: Assegnazioni salvate (trainingPlan aggiornato)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingPlan'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /me/library/exercises:
+    get:
+      tags:
+        - ExerciseLibrary
+      summary: Recupera la libreria di esercizi configurati dall'utente
+      operationId: getMyConfiguredExercises
+      responses:
+        '200':
+          description: Lista di esercizi configurati.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ConfiguredExercise'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    post:
+      tags:
+        - ExerciseLibrary
+      summary: Aggiunge un nuovo esercizio configurato alla libreria (save preset)
+      operationId: addConfiguredExercise
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateConfiguredExerciseRequest'
+      responses:
+        '201':
+          description: Esercizio configurato creato con successo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfiguredExercise'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /me/library/exercises/{configuredExerciseId}:
+    put:
+      tags:
+        - ExerciseLibrary
+      summary: Aggiorna un esercizio configurato nella libreria
+      operationId: updateConfiguredExercise
+      parameters:
+        - name: configuredExerciseId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateConfiguredExerciseRequest'
+      responses:
+        '200':
+          description: Esercizio aggiornato con successo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfiguredExercise'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      tags:
+        - ExerciseLibrary
+      summary: Rimuove un esercizio configurato dalla libreria
+      operationId: deleteConfiguredExercise
+      parameters:
+        - name: configuredExerciseId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Esercizio rimosso con successo.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /progressions:
+    get:
+      tags:
+        - Progressions
+      summary: Recupera i tipi di progressione disponibili (preset + parametri di default)
+      operationId: getProgressionTypes
+      parameters:
+        - name: locale
+          in: query
+          required: false
+          schema:
+            type: string
+            default: it
+      responses:
+        '200':
+          description: Lista tipi di progressioni
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Progression'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /exercises:
+    get:
+      tags:
+        - Exercises
+      summary: Cerca esercizi nella libreria pubblica (per Exercise Selection)
+      operationId: searchPublicExercises
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: muscleGroups
+          in: query
+          required: false
+          schema:
+            type: array
+            items:
+              type: string
+          style: form
+          explode: false
+        - name: equipment
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: difficulty
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [beginner, intermediate, advanced]
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Lista paginata di esercizi (include stime/metadata se disponibili)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedExercises'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /me/settings:
+    get:
+      tags:
+        - UserSettings
+      summary: Recupera le impostazioni dell'utente (es. sessionLimitMinutes)
+      operationId: getUserSettings
+      responses:
+        '200':
+          description: Impostazioni dell'utente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSettings'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    put:
+      tags:
+        - UserSettings
+      summary: Aggiorna le impostazioni dell'utente
+      operationId: updateUserSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserSettings'
+      responses:
+        '200':
+          description: Impostazioni aggiornate con successo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSettings'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    # ---- Error schema used by components.responses ----
+    ErrorResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+
+    # ---- Requests & Responses ----
+    StartTrainingPlanRequest:
+      type: object
+      required:
+        - customerId
+        - trainerId
+        - name
+        - totalMicrocycles
+        - microcycleDurationDays
+        - startDate
+      properties:
+        customerId:
+          type: string
+          format: uuid
+        trainerId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        totalMicrocycles:
+          type: integer
+          minimum: 1
+        microcycleDurationDays:
+          type: integer
+          minimum: 1
+        daysPerMicrocycle:
+          type: integer
+          minimum: 1
+        startDate:
+          type: string
+          format: date
+
+    StartTrainingPlanResponse:
+      type: object
+      required:
+        - trainingPlanId
+      properties:
+        trainingPlanId:
+          type: string
+          format: uuid
+
+    UpdateTrainingPlanRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        notes:
+          type: string
+        totalMicrocycles:
+          type: integer
+          minimum: 1
+        microcycleDurationDays:
+          type: integer
+          minimum: 1
+        daysPerMicrocycle:
+          type: integer
+          minimum: 1
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        status:
+          type: string
+          enum: [draft, active, published, archived]
+
+    CreateMacroCycleRequest:
+      type: object
+      required:
+        - name
+        - focus
+        - startMicrocycle
+        - endMicrocycle
+      properties:
+        name:
+          type: string
+        focus:
+          type: string
+          enum: [forza, ipertrofia, resistenza, mobilità, recupero, personalizzato]
+        startMicrocycle:
+          type: integer
+        endMicrocycle:
+          type: integer
+        notes:
+          type: string
+
+    UpdateMacroCycleRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        focus:
+          type: string
+          enum: [forza, ipertrofia, resistenza, mobilità, recupero, personalizzato]
+        startMicrocycle:
+          type: integer
+        endMicrocycle:
+          type: integer
+        notes:
+          type: string
+
+    CreateWorkoutRequest:
+      type: object
+      required:
+        - name
+        - dayIndex
+      properties:
+        name:
+          type: string
+        dayIndex:
+          type: integer
+        notes:
+          type: string
+        phaseId:
+          type: string
+          format: uuid
+
+    UpdateWorkoutRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        dayIndex:
+          type: integer
+        notes:
+          type: string
+        phaseId:
+          type: string
+          format: uuid
+
+    AddExercisesToWorkoutRequest:
+      type: object
+      required:
+        - exercises
+      properties:
+        exercises:
+          type: array
+          items:
+            $ref: '#/components/schemas/NewWorkoutExercise'
+
+    UpdateExercisesInWorkoutRequest:
+      type: object
+      required:
+        - exercises
+      properties:
+        exercises:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkoutExercise'
+
+    DeleteExercisesRequest:
+      type: object
+      required:
+        - workoutExerciseIds
+      properties:
+        workoutExerciseIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+
+    AssignExercisesRequest:
+      type: object
+      required:
+        - assignments
+      properties:
+        assignments:
+          type: array
+          items:
+            type: object
+            required:
+              - workoutId
+              - configuredExerciseId
+            properties:
+              workoutId:
+                type: string
+                format: uuid
+              configuredExerciseId:
+                type: string
+
+    CreateConfiguredExerciseRequest:
+      type: object
+      required:
+        - baseExerciseId
+        - name
+      properties:
+        baseExerciseId:
+          type: string
+        name:
+          type: string
+        sets:
+          type: integer
+        reps:
+          type: string
+        tempo:
+          type: string
+        rpe:
+          type: number
+        notes:
+          type: string
+        progressionData:
+          $ref: '#/components/schemas/ProgressionData'
+
+    # ---- Main Data Models ----
+    TrainingPlan:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        customerId:
+          type: string
+          format: uuid
+        trainerId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        notes:
+          type: string
+        totalMicrocycles:
+          type: integer
+        microcycleDurationDays:
+          type: integer
+        daysPerMicrocycle:
+          type: integer
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        status:
+          type: string
+          enum: [draft, active, published, archived]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        macroCycles:
+          type: array
+          items:
+            $ref: '#/components/schemas/MacroCycle'
+        workouts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Workout'
+
+    TrainingPlanInfo:
+      type: object
+      properties:
+        trainingPlanId:
+          type: string
+          format: uuid
+        totalMicrocycles:
+          type: integer
+        microcycleDurationDays:
+          type: integer
+        daysPerMicrocycle:
+          type: integer
+        numberOfWorkouts:
+          type: integer
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        status:
+          type: string
+          enum: [draft, active, published, archived]
+
+    MacroCycle:
+      type: object
+      required:
+        - macroCycleId
+      properties:
+        macroCycleId:
+          type: string
+          format: uuid
+        trainingPlanId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        focus:
+          type: string
+        startMicrocycle:
+          type: integer
+        endMicrocycle:
+          type: integer
+        notes:
+          type: string
+
+    Workout:
+      type: object
+      required:
+        - id
+        - trainingPlanId
+        - name
+        - dayIndex
+      properties:
+        id:
+          type: string
+          format: uuid
+        trainingPlanId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        dayIndex:
+          type: integer
+        notes:
+          type: string
+        phaseId:
+          type: string
+          format: uuid
+        exercises:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkoutExercise'
+        estimatedMinutes:
+          type: number
+
+    NewWorkoutExercise:
+      type: object
+      required:
+        - exerciseId
+        - position
+      properties:
+        exerciseId:
+          type: string
+        configuredExerciseId:
+          type: string
+        position:
+          type: integer
+        sets:
+          type: integer
+        reps:
+          type: string
+        tempo:
+          type: string
+        progressions:
+          type: array
+          items:
+            $ref: '#/components/schemas/AppliedProgression'
+
+    WorkoutExercise:
+      type: object
+      required:
+        - id
+        - exerciseId
+        - position
+      properties:
+        id:
+          type: string
+          format: uuid
+        exerciseId:
+          type: string
+        configuredExerciseId:
+          type: string
+        position:
+          type: integer
+        sets:
+          type: integer
+        reps:
+          type: string
+        tempo:
+          type: string
+        progressions:
+          type: array
+          items:
+            $ref: '#/components/schemas/AppliedProgression'
+        estimatedMinutes:
+          type: number
+
+    AppliedProgression:
+      type: object
+      required:
+        - progressionId
+      properties:
+        progressionId:
+          type: string
+        params:
+          type: object
+        rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProgressionRule'
+
+    ConfiguredExercise:
+      type: object
+      required:
+        - id
+        - baseExerciseId
+        - name
+      properties:
+        id:
+          type: string
+        baseExerciseId:
+          type: string
+        name:
+          type: string
+        sets:
+          type: integer
+        reps:
+          type: string
+        tempo:
+          type: string
+        rpe:
+          type: number
+        notes:
+          type: string
+        hasProgression:
+          type: boolean
+        progressionData:
+          $ref: '#/components/schemas/ProgressionData'
+        estimatedMinutes:
+          type: number
+        primaryMuscles:
+          type: array
+          items:
+            type: string
+        difficulty:
+          type: string
+          enum: [beginner, intermediate, advanced]
+
+    Progression:
+      type: object
+      required:
+        - id
+        - code
+        - title
+      properties:
+        id:
+          type: string
+        code:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        defaultParams:
+          type: object
+
+    Exercise:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        primaryMuscles:
+          type: array
+          items:
+            type: string
+        secondaryMuscles:
+          type: array
+          items:
+            type: string
+        muscleDistribution:
+          type: array
+          items:
+            type: object
+            properties:
+              muscle:
+                type: string
+              percent:
+                type: number
+        equipment:
+          type: array
+          items:
+            type: string
+        difficulty:
+          type: string
+          enum: [beginner, intermediate, advanced]
+        tags:
+          type: array
+          items:
+            type: string
+        averageRepTime:
+          type: number
+        estimatedMinutes:
+          type: number
+        progressionData:
+          type: object
+
+    PaginatedExercises:
+      type: object
+      properties:
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Exercise'
+
+    UserSettings:
+      type: object
+      properties:
+        sessionLimitMinutes:
+          type: integer
+
+    TrainingPlanPreview:
+      type: object
+      properties:
+        trainingPlanId:
+          type: string
+          format: uuid
+        macrocycles:
+          type: array
+          items:
+            $ref: '#/components/schemas/PreviewMacroCycle'
+        summary:
+          $ref: '#/components/schemas/PreviewSummary'
+        timelineEstimates:
+          type: array
+          items:
+            $ref: '#/components/schemas/PreviewMicroCycleEstimate'
+
+    PreviewMacroCycle:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        microcycles:
+          type: array
+          items:
+            $ref: '#/components/schemas/PreviewMicroCycle'
+
+    PreviewMicroCycle:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        weeks:
+          type: integer
+        phase:
+          type: object
+          properties:
+            macroCycleId:
+              type: string
+            name:
+              type: string
+            focus:
+              type: string
+        workouts:
+          type: array
+          items:
+            $ref: '#/components/schemas/PreviewWorkout'
+
+    PreviewWorkout:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        dayIndex:
+          type: integer
+        notes:
+          type: string
+        exercises:
+          type: array
+          items:
+            $ref: '#/components/schemas/PreviewExercise'
+
+    PreviewExercise:
+      type: object
+      properties:
+        exerciseId:
+          type: string
+        name:
+          type: string
+        sets:
+          type: integer
+        reps:
+          type: string
+        tempo:
+          type: string
+        position:
+          type: integer
+        estimatedMinutes:
+          type: number
+
+    PreviewSummary:
+      type: object
+      properties:
+        workoutsCount:
+          type: integer
+        exercisesTotal:
+          type: integer
+        microcycleTotalMinutes:
+          type: number
+
+    PreviewMicroCycleEstimate:
+      type: object
+      properties:
+        microcycleIndex:
+          type: integer
+        estimatedMinutes:
+          type: number
+        percentOfSessionLimit:
+          type: number
+        status:
+          type: string
+          enum: [ok, warning, over]
+
+    # ---- Progression / Rules ----
+    ProgressionData:
+      type: object
+      properties:
+        appliedRules:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProgressionRule'
+        notes:
+          type: string
+
+    ProgressionRule:
+      type: object
+      required:
+        - type
+        - change
+        - freq
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [sets, reps, rpe, load]
+        change:
+          type: number
+        freq:
+          type: integer
+        startMC:
+          type: integer
+        duration:
+          type: integer
+        repeat:
+          type: integer
+        maxApplications:
+          type: integer
+        conditions:
+          type: object
+        note:
+          type: string
+
+  responses:
+    BadRequest:
+      description: Richiesta non valida.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthorized:
+      description: Autenticazione fallita.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: Risorsa non trovata.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    InternalError:
+      description: Errore interno del server.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
