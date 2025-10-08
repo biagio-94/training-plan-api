@@ -7,11 +7,13 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpMethod;
 import org.springframework.lang.NonNull;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -24,6 +26,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
+    private static final Logger log = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
     private final JwtService jwtService;
 
     @Override
@@ -33,43 +36,45 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             @NonNull FilterChain filterChain
     ) throws ServletException, IOException {
 
-        final String authHeader = request.getHeader("Authorization");
+        // Allow CORS preflight requests to pass through the filter chain without token validation.
+        if (HttpMethod.OPTIONS.matches(request.getMethod())) {
+            log.trace("Allowing OPTIONS request for preflight C`ORS");
+            filterChain.doFilter(request, response);
+            return;
+        }
 
+        final String authHeader = request.getHeader("Authorization");
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            log.trace("No JWT token found in request headers");
             filterChain.doFilter(request, response);
             return;
         }
 
         final String jwt = authHeader.substring(7);
 
-        // If there's already an authentication in the context, we don't need to do anything
-        if (SecurityContextHolder.getContext().getAuthentication() != null) {
-            filterChain.doFilter(request, response);
-            return;
-        }
+        // If a token is present, validate it and set the security context.
+        try {
+            Optional<JWTClaimsSet> claimsSetOptional = jwtService.validateToken(jwt);
 
-        Optional<JWTClaimsSet> claimsSetOptional = jwtService.validateToken(jwt);
+            if (claimsSetOptional.isPresent() && SecurityContextHolder.getContext().getAuthentication() == null) {
+                JWTClaimsSet claims = claimsSetOptional.get();
+                String subject = claims.getSubject();
 
-        if (claimsSetOptional.isPresent()) {
-            JWTClaimsSet claimsSet = claimsSetOptional.get();
+                if (subject != null) {
+                    User userDetails = new User(subject, "", Collections.emptyList());
 
-            // The getSubject() method from nimbus-jose-jwt does not throw a checked ParseException.
-            String subject = claimsSet.getSubject();
-
-            UserDetails userDetails = new User(
-                    subject,
-                    "",
-                    Collections.emptyList()
-            );
-
-            UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-                    userDetails,
-                    null, // No credentials needed
-                    userDetails.getAuthorities()
-            );
-
-            authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-            SecurityContextHolder.getContext().setAuthentication(authToken);
+                    UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
+                            userDetails,
+                            null,
+                            userDetails.getAuthorities()
+                    );
+                    authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                    SecurityContextHolder.getContext().setAuthentication(authToken);
+                    log.debug("Successfully authenticated user '{}'", subject);
+                }
+            }
+        } catch (Exception e) {
+            log.warn("Invalid JWT token: {}", e.getMessage());
         }
 
         filterChain.doFilter(request, response);
