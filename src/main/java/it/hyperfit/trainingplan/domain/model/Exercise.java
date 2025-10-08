@@ -1,7 +1,5 @@
 package it.hyperfit.trainingplan.domain.model;
 
-import com.vladmihalcea.hibernate.type.array.ListArrayType;
-import com.vladmihalcea.hibernate.type.json.JsonType;
 import it.hyperfit.trainingplan.domain.model.enums.ExerciseDifficulty;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -9,7 +7,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.annotations.Type;
 import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
@@ -31,28 +28,30 @@ public class Exercise {
 
     private String description;
 
-    @Type(ListArrayType.class)
+    // Array di stringhe con Hibernate 6
+    @JdbcTypeCode(SqlTypes.ARRAY)
     @Column(name = "primary_muscles", columnDefinition = "varchar[]")
     private List<String> primaryMuscles;
 
-    @Type(ListArrayType.class)
+    @JdbcTypeCode(SqlTypes.ARRAY)
     @Column(name = "secondary_muscles", columnDefinition = "varchar[]")
     private List<String> secondaryMuscles;
 
-    @Type(JsonType.class)
+    // JSON mapping
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
     private String muscleDistribution;
 
-    @Type(ListArrayType.class)
+    @JdbcTypeCode(SqlTypes.ARRAY)
     @Column(columnDefinition = "varchar[]")
     private List<String> equipment;
 
     @Enumerated(EnumType.STRING)
-    @Column(columnDefinition = "exercise_difficulty")
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(columnDefinition = "exercise_difficulty")
     private ExerciseDifficulty difficulty;
 
-    @Type(ListArrayType.class)
+    @JdbcTypeCode(SqlTypes.ARRAY)
     @Column(columnDefinition = "varchar[]")
     private List<String> tags;
 
@@ -60,7 +59,7 @@ public class Exercise {
 
     private BigDecimal estimatedMinutes;
 
-    @Type(JsonType.class)
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
     private String progressionData;
 }

@@ -36,7 +36,7 @@ public class MacroCycleServiceImpl implements MacroCycleService {
         List<MacroCycle> newMacroCycles = requests.stream()
                 .map(mapper::toEntity)
                 .peek(mc -> mc.setTrainingPlan(trainingPlan))
-                .collect(Collectors.toList());
+                .toList();
 
         trainingPlan.getMacroCycles().addAll(newMacroCycles);
 

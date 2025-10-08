@@ -1,12 +1,12 @@
 package it.hyperfit.trainingplan.domain.model;
 
-import com.vladmihalcea.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.Type;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.util.UUID;
 
@@ -43,8 +43,8 @@ public class WorkoutExercise {
 
     private String tempo;
 
-    @Type(JsonType.class)
     @Column(columnDefinition = "jsonb")
+    @JdbcTypeCode(SqlTypes.JSON)
     private String progressions; // Storing as raw JSON string
 
     private String notes;

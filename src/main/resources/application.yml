@@ -10,8 +10,8 @@ spring:
   # Datasource Postgres (profilo postgres o default se vuoi)
   datasource:
     url: jdbc:postgresql://localhost:5432/trainingdb
-    username: postgres
-    password: changeme
+    username: training
+    password: training
     driver-class-name: org.postgresql.Driver
 
   # JPA defaults (override nei profili se serve)
