@@ -24,12 +24,12 @@
         <maven.compiler.plugin.version>3.11.0</maven.compiler.plugin.version>
 
         <!-- Spring Cloud BOM -->
-        <spring-cloud.version>2023.0.6</spring-cloud.version>
+        <spring-cloud.version>2023.0.2</spring-cloud.version>
 
         <!-- Tools / libs versions -->
         <lombok.version>1.18.30</lombok.version>
         <mapstruct.version>1.5.5.Final</mapstruct.version>
-        <hibernate.types.version>2.21.1</hibernate.types.version>
+        <hypersistence.utils.version>3.8.2</hypersistence.utils.version>
         <testcontainers.version>1.19.7</testcontainers.version>
     </properties>
 
@@ -63,11 +63,11 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- Hibernate types: arrays / JSONB helpers -->
+        <!-- Hypersistence Utils: arrays / JSONB helpers -->
         <dependency>
-            <groupId>com.vladmihalcea</groupId>
-            <artifactId>hibernate-types-60</artifactId>
-            <version>${hibernate.types.version}</version>
+            <groupId>io.hypersistence</groupId>
+            <artifactId>hypersistence-utils-hibernate-63</artifactId>
+            <version>${hypersistence.utils.version}</version>
         </dependency>
 
         <!-- Flyway migrations -->

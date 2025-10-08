@@ -10,22 +10,22 @@ spring:
   # Datasource Postgres (profilo postgres o default se vuoi)
   datasource:
     url: jdbc:postgresql://localhost:5432/trainingdb
-    username: training
-    password: training
+    username: ${SPRING_DATASOURCE_USERNAME:training}
+    password: ${SPRING_DATASOURCE_PASSWORD:training}
     driver-class-name: org.postgresql.Driver
 
   # JPA defaults (override nei profili se serve)
   jpa:
     show-sql: true
     hibernate:
-      ddl-auto: validate   # use 'validate' in prod; 'update' only in dev if necessary
+      ddl-auto: validate
     properties:
       hibernate:
         format_sql: true
         jdbc:
           time_zone: UTC
 
-  # Flyway (enabled se Postgres disponibile)
+  # Flyway
   flyway:
     enabled: true
     locations: classpath:db/migration
@@ -35,4 +35,20 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,prometheus
+        include:
+          - health
+          - info
+          - prometheus
+
+# Eureka MUST be top-level (not under spring)
+eureka:
+  client:
+    register-with-eureka: false
+    fetch-registry: false
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+logging:
+  level:
+    org.springframework.security: DEBUG
+    it.hyperfit.trainingplan.config.JwtAuthenticationFilter: TRACE
