@@ -6,13 +6,11 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDate;
-import java.time.OffsetDateTime;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -26,7 +24,7 @@ import java.util.UUID;
 public class TrainingPlan {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @Column(nullable = false)
@@ -57,16 +55,26 @@ public class TrainingPlan {
     private LocalDate endDate;
 
     @Enumerated(EnumType.STRING)
-    @Column(columnDefinition = "training_plan_status")
+    @Column(columnDefinition = "training_plan_status", nullable = false)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    private TrainingPlanStatus status;
+    @Builder.Default
+    private TrainingPlanStatus status = TrainingPlanStatus.draft;
 
-    @CreationTimestamp
-    @Column(updatable = false)
-    private OffsetDateTime createdAt;
+    @Column(nullable = false)
+    @Builder.Default
+    private Integer version = 1;
 
-    @UpdateTimestamp
-    private OffsetDateTime updatedAt;
+    private UUID createdBy;
+
+    private UUID updatedBy;
+
+    @Column(nullable = false, updatable = false)
+    @Builder.Default
+    private ZonedDateTime createdAt = ZonedDateTime.now();
+
+    @Column(nullable = false)
+    @Builder.Default
+    private ZonedDateTime updatedAt = ZonedDateTime.now();
 
     @OneToMany(mappedBy = "trainingPlan", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @Builder.Default
@@ -74,5 +82,9 @@ public class TrainingPlan {
 
     @OneToMany(mappedBy = "trainingPlan", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @Builder.Default
-    private List<Workout> workouts = new ArrayList<>();
+    private List<Microcycle> microcycles = new ArrayList<>();
+
+    @OneToMany(mappedBy = "trainingPlan", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @Builder.Default
+    private List<WorkoutTemplate> workoutTemplates = new ArrayList<>();
 }

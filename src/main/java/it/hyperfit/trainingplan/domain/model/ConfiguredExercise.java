@@ -1,6 +1,6 @@
 package it.hyperfit.trainingplan.domain.model;
 
-import io.hypersistence.utils.hibernate.type.json.JsonType;
+import io.hypersistence.utils.hibernate.type.json.JsonBinaryType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Type;
 
 import java.math.BigDecimal;
+import java.time.ZonedDateTime;
 import java.util.UUID;
 
 @Data
@@ -16,11 +17,13 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "configured_exercises")
+@Table(name = ConfiguredExercise.TABLE_NAME)
 public class ConfiguredExercise {
 
+    public static final String TABLE_NAME = "configured_exercises";
+
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @Column(nullable = false)
@@ -44,7 +47,15 @@ public class ConfiguredExercise {
 
     private String notes;
 
-    @Type(JsonType.class)
+    @Type(JsonBinaryType.class)
     @Column(columnDefinition = "jsonb")
-    private String progressionData; // Storing as raw JSON string
+    private String progressionData;
+
+    @Column(nullable = false, updatable = false)
+    @Builder.Default
+    private ZonedDateTime createdAt = ZonedDateTime.now();
+
+    @Column(nullable = false)
+    @Builder.Default
+    private ZonedDateTime updatedAt = ZonedDateTime.now();
 }

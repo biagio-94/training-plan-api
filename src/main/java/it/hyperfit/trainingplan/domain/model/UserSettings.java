@@ -9,6 +9,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.ZonedDateTime;
 import java.util.UUID;
 
 @Data
@@ -24,4 +25,12 @@ public class UserSettings {
     private UUID userId;
 
     private Integer sessionLimitMinutes;
+
+    @Column(nullable = false, updatable = false)
+    @Builder.Default
+    private ZonedDateTime createdAt = ZonedDateTime.now();
+
+    @Column(nullable = false)
+    @Builder.Default
+    private ZonedDateTime updatedAt = ZonedDateTime.now();
 }

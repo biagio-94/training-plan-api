@@ -1,21 +1,19 @@
 package it.hyperfit.trainingplan.service;
 
-import it.hyperfit.trainingplan.api.dto.StartTrainingPlanRequest;
+import it.hyperfit.trainingplan.api.dto.CreateTrainingPlanRequest;
 import it.hyperfit.trainingplan.api.dto.TrainingPlanDto;
-import it.hyperfit.trainingplan.api.dto.UpdateTrainingPlanRequest;
-import it.hyperfit.trainingplan.domain.model.TrainingPlan;
 
 import java.util.UUID;
 
 public interface TrainingPlanService {
 
     /**
-     * Starts a new training plan.
+     * Creates a new training plan and its associated microcycles.
      *
      * @param request The request DTO containing the initial data.
-     * @return The created TrainingPlan entity.
+     * @return The created TrainingPlanDto.
      */
-    TrainingPlan startTrainingPlan(StartTrainingPlanRequest request);
+    TrainingPlanDto createTrainingPlan(CreateTrainingPlanRequest request);
 
     /**
      * Retrieves a full training plan by its ID.
@@ -26,21 +24,25 @@ public interface TrainingPlanService {
     TrainingPlanDto getTrainingPlanById(UUID trainingPlanId);
 
     /**
-     * Partially updates an existing training plan.
-     *
-     * @param trainingPlanId The UUID of the training plan to update.
-     * @param request The request DTO with the fields to update.
-     * @return The updated TrainingPlanDto.
-     */
-    TrainingPlanDto patchTrainingPlan(UUID trainingPlanId, UpdateTrainingPlanRequest request);
-
-    /**
      * Deletes a training plan.
      *
      * @param trainingPlanId The UUID of the training plan to delete.
      */
     void deleteTrainingPlan(UUID trainingPlanId);
 
-    // Note: getTrainingPlanInfo and generateTrainingPlanPreview will be added later
-    // to keep this step focused on the main CRUD operations.
+    /**
+     * Generates a preview of the training plan.
+     *
+     * @param trainingPlanId The UUID of the training plan.
+     * @return A DTO representing the plan preview (for now, can be TrainingPlanDto).
+     */
+    TrainingPlanDto generatePlanPreview(UUID trainingPlanId);
+
+    /**
+     * Publishes a training plan, making it active.
+     *
+     * @param trainingPlanId The UUID of the training plan.
+     * @return The published TrainingPlanDto.
+     */
+    TrainingPlanDto publishTrainingPlan(UUID trainingPlanId);
 }

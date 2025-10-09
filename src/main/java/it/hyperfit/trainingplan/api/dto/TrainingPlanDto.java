@@ -5,7 +5,7 @@ import it.hyperfit.trainingplan.domain.model.enums.TrainingPlanStatus;
 import lombok.Data;
 
 import java.time.LocalDate;
-import java.time.OffsetDateTime;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -25,8 +25,12 @@ public class TrainingPlanDto {
     private LocalDate startDate;
     private LocalDate endDate;
     private TrainingPlanStatus status;
-    private OffsetDateTime createdAt;
-    private OffsetDateTime updatedAt;
+    private Integer version;
+    private UUID createdBy;
+    private UUID updatedBy;
+    private ZonedDateTime createdAt;
+    private ZonedDateTime updatedAt;
     private List<MacroCycleDto> macroCycles;
-    private List<WorkoutDto> workouts;
+    private List<MicrocycleDto> microcycles;
+    private List<WorkoutTemplateDto> workoutTemplates;
 }

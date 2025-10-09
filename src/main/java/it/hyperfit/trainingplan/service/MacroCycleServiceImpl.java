@@ -1,12 +1,12 @@
 package it.hyperfit.trainingplan.service;
 
-import it.hyperfit.trainingplan.api.dto.CreateMacroCycleRequest;
 import it.hyperfit.trainingplan.api.dto.MacroCycleDto;
-import it.hyperfit.trainingplan.api.dto.UpdateMacroCycleRequest;
+import it.hyperfit.trainingplan.api.dto.SetPhasesRequest;
 import it.hyperfit.trainingplan.domain.model.MacroCycle;
+import it.hyperfit.trainingplan.domain.model.Microcycle;
 import it.hyperfit.trainingplan.domain.model.TrainingPlan;
 import it.hyperfit.trainingplan.exception.ResourceNotFoundException;
-import it.hyperfit.trainingplan.mapper.TrainingPlanMapper;
+import it.hyperfit.trainingplan.mapper.MacroCycleMapper;
 import it.hyperfit.trainingplan.repository.MacroCycleRepository;
 import it.hyperfit.trainingplan.repository.TrainingPlanRepository;
 import lombok.RequiredArgsConstructor;
@@ -21,67 +21,49 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class MacroCycleServiceImpl implements MacroCycleService {
 
-    private final MacroCycleRepository macroCycleRepository;
     private final TrainingPlanRepository trainingPlanRepository;
-    private final TrainingPlanMapper mapper;
+    private final MacroCycleMapper macroCycleMapper;
 
     @Override
     @Transactional
-    public List<MacroCycleDto> replaceMacroCycles(UUID trainingPlanId, List<CreateMacroCycleRequest> requests) {
-        TrainingPlan trainingPlan = findTrainingPlanOrThrow(trainingPlanId);
+    public List<MacroCycleDto> setPhases(UUID trainingPlanId, SetPhasesRequest request) {
+        TrainingPlan trainingPlan = trainingPlanRepository.findById(trainingPlanId)
+                .orElseThrow(() -> new ResourceNotFoundException("TrainingPlan", "id", trainingPlanId));
 
-        // Clear existing macrocycles and add the new ones
+        // By clearing the list and letting orphanRemoval=true do the work,
+        // we ensure old phases are deleted from the database.
         trainingPlan.getMacroCycles().clear();
 
-        List<MacroCycle> newMacroCycles = requests.stream()
-                .map(mapper::toEntity)
-                .peek(mc -> mc.setTrainingPlan(trainingPlan))
-                .toList();
+        // Create new phases and add them to the plan
+        List<MacroCycle> newPhases = request.getPhases().stream()
+                .map(macroCycleMapper::toEntity)
+                .peek(phase -> phase.setTrainingPlan(trainingPlan))
+                .collect(Collectors.toList());
+        trainingPlan.getMacroCycles().addAll(newPhases);
 
-        trainingPlan.getMacroCycles().addAll(newMacroCycles);
+        // Associate microcycles with the new phases.
+        // This relies on the new phases being part of the managed trainingPlan entity.
+        associateMicrocyclesToPhases(trainingPlan);
 
-        trainingPlanRepository.save(trainingPlan);
+        TrainingPlan savedPlan = trainingPlanRepository.save(trainingPlan);
 
-        return mapper.toMacroCycleDtoList(trainingPlan.getMacroCycles());
+        return savedPlan.getMacroCycles().stream()
+                .map(macroCycleMapper::toDto)
+                .collect(Collectors.toList());
     }
 
-    @Override
-    @Transactional
-    public MacroCycleDto createMacroCycle(UUID trainingPlanId, CreateMacroCycleRequest request) {
-        TrainingPlan trainingPlan = findTrainingPlanOrThrow(trainingPlanId);
-        MacroCycle macroCycle = mapper.toEntity(request);
-        macroCycle.setTrainingPlan(trainingPlan);
+    private void associateMicrocyclesToPhases(TrainingPlan plan) {
+        List<Microcycle> allMicrocycles = plan.getMicrocycles();
 
-        MacroCycle savedMacroCycle = macroCycleRepository.save(macroCycle);
-        return mapper.toDto(savedMacroCycle);
-    }
+        // First, reset all existing associations
+        allMicrocycles.forEach(micro -> micro.setMacroCycle(null));
 
-    @Override
-    @Transactional
-    public MacroCycleDto patchMacroCycle(UUID macroCycleId, UpdateMacroCycleRequest request) {
-        MacroCycle existingMacroCycle = findMacroCycleOrThrow(macroCycleId);
-        mapper.updateEntityFromRequest(request, existingMacroCycle);
-
-        MacroCycle updatedMacroCycle = macroCycleRepository.save(existingMacroCycle);
-        return mapper.toDto(updatedMacroCycle);
-    }
-
-    @Override
-    @Transactional
-    public void deleteMacroCycle(UUID macroCycleId) {
-        if (!macroCycleRepository.existsById(macroCycleId)) {
-            throw new ResourceNotFoundException("MacroCycle", "id", macroCycleId);
+        // Then, create the new associations
+        for (MacroCycle phase : plan.getMacroCycles()) {
+            allMicrocycles.stream()
+                .filter(micro -> micro.getMicrocycleIndex() >= phase.getStartMicrocycle() &&
+                                 micro.getMicrocycleIndex() <= phase.getEndMicrocycle())
+                .forEach(micro -> micro.setMacroCycle(phase));
         }
-        macroCycleRepository.deleteById(macroCycleId);
-    }
-
-    private TrainingPlan findTrainingPlanOrThrow(UUID trainingPlanId) {
-        return trainingPlanRepository.findById(trainingPlanId)
-                .orElseThrow(() -> new ResourceNotFoundException("TrainingPlan", "id", trainingPlanId));
-    }
-
-    private MacroCycle findMacroCycleOrThrow(UUID macroCycleId) {
-        return macroCycleRepository.findById(macroCycleId)
-                .orElseThrow(() -> new ResourceNotFoundException("MacroCycle", "id", macroCycleId));
     }
 }

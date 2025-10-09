@@ -1,12 +1,12 @@
 package it.hyperfit.trainingplan.domain.model;
 
+import io.hypersistence.utils.hibernate.type.json.JsonBinaryType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
+import org.hibernate.annotations.Type;
 
 @Data
 @Builder
@@ -27,7 +27,7 @@ public class ProgressionType {
 
     private String description;
 
+    @Type(JsonBinaryType.class)
     @Column(columnDefinition = "jsonb")
-    @JdbcTypeCode(SqlTypes.JSON)
     private String defaultParams;
 }

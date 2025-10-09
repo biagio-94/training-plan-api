@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+import java.time.ZonedDateTime;
 import java.util.UUID;
 
 @Data
@@ -20,7 +21,7 @@ import java.util.UUID;
 public class MacroCycle {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -42,4 +43,12 @@ public class MacroCycle {
     private Integer endMicrocycle;
 
     private String notes;
+
+    @Column(nullable = false, updatable = false)
+    @Builder.Default
+    private ZonedDateTime createdAt = ZonedDateTime.now();
+
+    @Column(nullable = false)
+    @Builder.Default
+    private ZonedDateTime updatedAt = ZonedDateTime.now();
 }

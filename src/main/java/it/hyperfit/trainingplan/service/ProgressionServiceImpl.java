@@ -1,53 +1,89 @@
 package it.hyperfit.trainingplan.service;
 
-import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import it.hyperfit.trainingplan.api.dto.ProgressionDto;
+import it.hyperfit.trainingplan.api.dto.CreatePrescriptionRequest;
+import it.hyperfit.trainingplan.api.dto.PrescriptionDto;
+import it.hyperfit.trainingplan.api.dto.ProgressionTypeDto;
+import it.hyperfit.trainingplan.domain.model.ConfiguredExercise;
+import it.hyperfit.trainingplan.domain.model.ProgressionRule;
 import it.hyperfit.trainingplan.domain.model.ProgressionType;
-import it.hyperfit.trainingplan.mapper.TrainingPlanMapper;
+import it.hyperfit.trainingplan.exception.ResourceNotFoundException;
+import it.hyperfit.trainingplan.mapper.PrescriptionMapper;
+import it.hyperfit.trainingplan.mapper.ProgressionRuleMapper;
+import it.hyperfit.trainingplan.mapper.ProgressionTypeMapper;
+import it.hyperfit.trainingplan.repository.ConfiguredExerciseRepository;
+import it.hyperfit.trainingplan.repository.ProgressionRuleRepository;
 import it.hyperfit.trainingplan.repository.ProgressionTypeRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.io.IOException;
 import java.util.List;
-import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class ProgressionServiceImpl implements ProgressionService {
 
+    private final ConfiguredExerciseRepository configuredExerciseRepository;
+    private final ProgressionRuleRepository progressionRuleRepository;
     private final ProgressionTypeRepository progressionTypeRepository;
-    private final TrainingPlanMapper mapper;
+    private final PrescriptionMapper prescriptionMapper;
+    private final ProgressionRuleMapper progressionRuleMapper;
+    private final ProgressionTypeMapper progressionTypeMapper;
     private final ObjectMapper objectMapper;
 
     @Override
-    @Transactional(readOnly = true)
-    public List<ProgressionDto> getProgressionTypes(String locale) {
-        // The 'locale' parameter is ignored for now but can be used for future localization.
-        List<ProgressionType> progressionTypes = progressionTypeRepository.findAll();
-        List<ProgressionDto> dtos = mapper.toProgressionDtoList(progressionTypes);
+    @Transactional
+    public PrescriptionDto createPrescription(CreatePrescriptionRequest request) {
+        ConfiguredExercise configuredExercise = prescriptionMapper.toEntity(request);
+        ConfiguredExercise savedExercise = configuredExerciseRepository.save(configuredExercise);
 
-        // Manually deserialize the defaultParams JSON field for each DTO
-        for (int i = 0; i < progressionTypes.size(); i++) {
-            ProgressionType entity = progressionTypes.get(i);
-            ProgressionDto dto = dtos.get(i);
-            dto.setDefaultParams(deserializeDefaultParams(entity.getDefaultParams()));
+        if (request.getRules() != null && !request.getRules().isEmpty()) {
+            List<ProgressionRule> rules = request.getRules().stream()
+                .map(progressionRuleMapper::toEntity)
+                .peek(rule -> {
+                    rule.setTargetId(savedExercise.getId().toString());
+                    rule.setTargetTable(ConfiguredExercise.TABLE_NAME);
+                })
+                .collect(Collectors.toList());
+            progressionRuleRepository.saveAll(rules);
+
+            try {
+                String progressionDataJson = objectMapper.writeValueAsString(request.getRules());
+                savedExercise.setProgressionData(progressionDataJson);
+                configuredExerciseRepository.save(savedExercise);
+            } catch (JsonProcessingException e) {
+                throw new RuntimeException("Error serializing progression rules", e);
+            }
         }
 
-        return dtos;
+        return prescriptionMapper.toDto(savedExercise);
     }
 
-    private Map<String, Object> deserializeDefaultParams(String json) {
-        if (json == null || json.isBlank()) {
-            return null;
-        }
-        try {
-            return objectMapper.readValue(json, new TypeReference<>() {});
-        } catch (IOException e) {
-            // In a real app, log this error
-            return null;
-        }
+    @Override
+    @Transactional(readOnly = true)
+    public List<ProgressionTypeDto> getProgressionTypes() {
+        List<ProgressionType> progressionTypes = progressionTypeRepository.findAll();
+        return progressionTypes.stream()
+                .map(progressionTypeMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional
+    public void deletePrescription(UUID prescriptionId) {
+        ConfiguredExercise exercise = configuredExerciseRepository.findById(prescriptionId)
+            .orElseThrow(() -> new ResourceNotFoundException("ConfiguredExercise", "id", prescriptionId));
+
+        List<ProgressionRule> rules = progressionRuleRepository.findByTargetTableAndTargetId(
+            ConfiguredExercise.TABLE_NAME,
+            prescriptionId.toString()
+        );
+        progressionRuleRepository.deleteAll(rules);
+
+        configuredExerciseRepository.delete(exercise);
     }
 }
