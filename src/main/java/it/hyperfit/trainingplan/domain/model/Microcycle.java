@@ -32,8 +32,8 @@ public class Microcycle {
     private Integer microcycleIndex;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "macro_cycle_id")
-    private MacroCycle macroCycle;
+    @JoinColumn(name = "mesocycle_id")
+    private MesoCycle mesoCycle;
 
     private LocalDate startDate;
 
@@ -49,7 +49,4 @@ public class Microcycle {
     @Builder.Default
     private ZonedDateTime updatedAt = ZonedDateTime.now();
 
-    @OneToMany(mappedBy = "microcycle", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    @Builder.Default
-    private List<WorkoutInstance> workoutInstances = new ArrayList<>();
 }

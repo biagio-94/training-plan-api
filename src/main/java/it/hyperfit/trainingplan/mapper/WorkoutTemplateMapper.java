@@ -11,7 +11,7 @@ import org.mapstruct.ReportingPolicy;
         unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface WorkoutTemplateMapper {
 
-    @Mapping(source = "macroCycle.id", target = "macroCycleId")
+    @Mapping(source = "mesoCycle.id", target = "mesoCycleId")
     @Mapping(source = "workoutTemplateExercises", target = "exercises")
     WorkoutTemplateDto toDto(WorkoutTemplate workoutTemplate);
 }

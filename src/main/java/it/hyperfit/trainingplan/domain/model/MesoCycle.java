@@ -1,6 +1,6 @@
 package it.hyperfit.trainingplan.domain.model;
 
-import it.hyperfit.trainingplan.domain.model.enums.MacroCycleFocus;
+import it.hyperfit.trainingplan.domain.model.enums.MesocycleFocus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -17,8 +17,8 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "macro_cycles")
-public class MacroCycle {
+@Table(name = "mesocycles")
+public class MesoCycle {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -32,9 +32,9 @@ public class MacroCycle {
     private String name;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, columnDefinition = "macro_cycle_focus")
+    @Column(nullable = false, columnDefinition = "mesocycle_focus")
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    private MacroCycleFocus focus;
+    private MesocycleFocus focus;
 
     @Column(nullable = false)
     private Integer startMicrocycle;

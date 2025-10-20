@@ -12,7 +12,7 @@ public class CreateWorkoutTemplateRequest {
     @NotNull
     private UUID trainingPlanId;
 
-    private UUID macroCycleId;
+    private UUID mesoCycleId;
 
     @NotBlank
     private String name;

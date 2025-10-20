@@ -1,6 +1,6 @@
 package it.hyperfit.trainingplan.api.dto;
 
-import it.hyperfit.trainingplan.domain.model.enums.MacroCycleFocus;
+import it.hyperfit.trainingplan.domain.model.enums.MesocycleFocus;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -13,7 +13,7 @@ public class PhaseDefinitionDto {
     private String name;
 
     @NotNull(message = "focus cannot be null")
-    private MacroCycleFocus focus;
+    private MesocycleFocus focus;
 
     @NotNull(message = "startMicrocycle cannot be null")
     @Min(value = 1, message = "startMicrocycle must be at least 1")

@@ -9,7 +9,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 @Data
-public class CreateTrainingPlanRequest {
+public class StartTrainingPlanRequest {
 
     @NotNull(message = "customerId cannot be null")
     private UUID customerId;
@@ -21,8 +21,6 @@ public class CreateTrainingPlanRequest {
     private String name;
 
     private String description;
-
-    private String notes;
 
     @NotNull(message = "totalMicrocycles cannot be null")
     @Min(value = 1, message = "totalMicrocycles must be at least 1")

@@ -11,8 +11,9 @@ import java.util.UUID;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class MicrocycleDto {
     private UUID id;
+    private UUID trainingPlanId;
     private Integer microcycleIndex;
-    private UUID macroCycleId;
+    private UUID mesoCycleId;
     private LocalDate startDate;
     private LocalDate endDate;
     private String notes;

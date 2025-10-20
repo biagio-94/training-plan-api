@@ -1,7 +1,10 @@
 package it.hyperfit.trainingplan.service;
 
-import it.hyperfit.trainingplan.api.dto.CreateTrainingPlanRequest;
+import it.hyperfit.trainingplan.api.dto.StartTrainingPlanRequest;
+import it.hyperfit.trainingplan.api.dto.StartTrainingPlanResponse;
 import it.hyperfit.trainingplan.api.dto.TrainingPlanDto;
+import it.hyperfit.trainingplan.api.dto.TrainingPlanInfoDto;
+import it.hyperfit.trainingplan.api.dto.UpdateTrainingPlanRequest;
 
 import java.util.UUID;
 
@@ -13,7 +16,7 @@ public interface TrainingPlanService {
      * @param request The request DTO containing the initial data.
      * @return The created TrainingPlanDto.
      */
-    TrainingPlanDto createTrainingPlan(CreateTrainingPlanRequest request);
+    StartTrainingPlanResponse startTrainingPlan(StartTrainingPlanRequest request);
 
     /**
      * Retrieves a full training plan by its ID.
@@ -31,18 +34,19 @@ public interface TrainingPlanService {
     void deleteTrainingPlan(UUID trainingPlanId);
 
     /**
-     * Generates a preview of the training plan.
+     * Updates a training plan.
      *
-     * @param trainingPlanId The UUID of the training plan.
-     * @return A DTO representing the plan preview (for now, can be TrainingPlanDto).
+     * @param trainingPlanId The UUID of the training plan to update.
+     * @param request The request DTO containing the data to update.
+     * @return The updated TrainingPlanDto.
      */
-    TrainingPlanDto generatePlanPreview(UUID trainingPlanId);
+    TrainingPlanDto patchTrainingPlan(UUID trainingPlanId, UpdateTrainingPlanRequest request);
 
     /**
-     * Publishes a training plan, making it active.
+     * Retrieves a training plan's info by its ID.
      *
      * @param trainingPlanId The UUID of the training plan.
-     * @return The published TrainingPlanDto.
+     * @return The TrainingPlanInfoDto.
      */
-    TrainingPlanDto publishTrainingPlan(UUID trainingPlanId);
+    TrainingPlanInfoDto getTrainingPlanInfoById(UUID trainingPlanId);
 }

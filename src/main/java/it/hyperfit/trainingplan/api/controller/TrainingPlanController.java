@@ -1,7 +1,10 @@
 package it.hyperfit.trainingplan.api.controller;
 
-import it.hyperfit.trainingplan.api.dto.CreateTrainingPlanRequest;
+import it.hyperfit.trainingplan.api.dto.StartTrainingPlanRequest;
+import it.hyperfit.trainingplan.api.dto.StartTrainingPlanResponse;
 import it.hyperfit.trainingplan.api.dto.TrainingPlanDto;
+import it.hyperfit.trainingplan.api.dto.TrainingPlanInfoDto;
+import it.hyperfit.trainingplan.api.dto.UpdateTrainingPlanRequest;
 import it.hyperfit.trainingplan.service.TrainingPlanService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -18,10 +21,10 @@ public class TrainingPlanController {
 
     private final TrainingPlanService trainingPlanService;
 
-    @PostMapping
-    public ResponseEntity<TrainingPlanDto> createTrainingPlan(@Valid @RequestBody CreateTrainingPlanRequest request) {
-        TrainingPlanDto createdPlan = trainingPlanService.createTrainingPlan(request);
-        return new ResponseEntity<>(createdPlan, HttpStatus.CREATED);
+    @PostMapping("/start")
+    public ResponseEntity<StartTrainingPlanResponse> startTrainingPlan(@Valid @RequestBody StartTrainingPlanRequest request) {
+        StartTrainingPlanResponse response = trainingPlanService.startTrainingPlan(request);
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
     @GetMapping("/{trainingPlanId}")
@@ -36,15 +39,15 @@ public class TrainingPlanController {
         trainingPlanService.deleteTrainingPlan(trainingPlanId);
     }
 
-    @PostMapping("/{trainingPlanId}/preview")
-    public ResponseEntity<TrainingPlanDto> generatePlanPreview(@PathVariable UUID trainingPlanId) {
-        TrainingPlanDto previewDto = trainingPlanService.generatePlanPreview(trainingPlanId);
-        return ResponseEntity.ok(previewDto);
+    @PatchMapping("/{trainingPlanId}")
+    public ResponseEntity<TrainingPlanDto> patchTrainingPlan(@PathVariable UUID trainingPlanId, @Valid @RequestBody UpdateTrainingPlanRequest request) {
+        TrainingPlanDto updatedPlan = trainingPlanService.patchTrainingPlan(trainingPlanId, request);
+        return ResponseEntity.ok(updatedPlan);
     }
 
-    @PostMapping("/{trainingPlanId}/publish")
-    public ResponseEntity<TrainingPlanDto> publishTrainingPlan(@PathVariable UUID trainingPlanId) {
-        TrainingPlanDto publishedPlanDto = trainingPlanService.publishTrainingPlan(trainingPlanId);
-        return ResponseEntity.ok(publishedPlanDto);
+    @GetMapping("/{trainingPlanId}/info")
+    public ResponseEntity<TrainingPlanInfoDto> getTrainingPlanInfo(@PathVariable UUID trainingPlanId) {
+        TrainingPlanInfoDto trainingPlanInfoDto = trainingPlanService.getTrainingPlanInfoById(trainingPlanId);
+        return ResponseEntity.ok(trainingPlanInfoDto);
     }
 }

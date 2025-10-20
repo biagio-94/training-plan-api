@@ -4,7 +4,7 @@ import it.hyperfit.trainingplan.api.dto.AssignPrescriptionsToWorkoutTemplateRequ
 import it.hyperfit.trainingplan.api.dto.CreateWorkoutTemplateRequest;
 import it.hyperfit.trainingplan.api.dto.WorkoutTemplateDto;
 import it.hyperfit.trainingplan.domain.model.ConfiguredExercise;
-import it.hyperfit.trainingplan.domain.model.MacroCycle;
+import it.hyperfit.trainingplan.domain.model.MesoCycle;
 import it.hyperfit.trainingplan.domain.model.TrainingPlan;
 import it.hyperfit.trainingplan.domain.model.WorkoutTemplate;
 import it.hyperfit.trainingplan.domain.model.WorkoutTemplateExercise;
@@ -26,7 +26,7 @@ public class WorkoutTemplateServiceImpl implements WorkoutTemplateService {
 
     private final WorkoutTemplateRepository workoutTemplateRepository;
     private final TrainingPlanRepository trainingPlanRepository;
-    private final MacroCycleRepository macroCycleRepository;
+    private final MesoCycleRepository mesoCycleRepository;
     private final ConfiguredExerciseRepository configuredExerciseRepository;
     private final WorkoutTemplateExerciseRepository workoutTemplateExerciseRepository;
     private final WorkoutTemplateMapper workoutTemplateMapper;
@@ -37,15 +37,15 @@ public class WorkoutTemplateServiceImpl implements WorkoutTemplateService {
         TrainingPlan trainingPlan = trainingPlanRepository.findById(request.getTrainingPlanId())
             .orElseThrow(() -> new ResourceNotFoundException("TrainingPlan", "id", request.getTrainingPlanId()));
 
-        MacroCycle macroCycle = null;
-        if (request.getMacroCycleId() != null) {
-            macroCycle = macroCycleRepository.findById(request.getMacroCycleId())
-                .orElseThrow(() -> new ResourceNotFoundException("MacroCycle", "id", request.getMacroCycleId()));
+        MesoCycle mesoCycle = null;
+        if (request.getMesoCycleId() != null) {
+            mesoCycle = mesoCycleRepository.findById(request.getMesoCycleId())
+                .orElseThrow(() -> new ResourceNotFoundException("MesoCycle", "id", request.getMesoCycleId()));
         }
 
         WorkoutTemplate workoutTemplate = WorkoutTemplate.builder()
             .trainingPlan(trainingPlan)
-            .macroCycle(macroCycle)
+            .mesoCycle(mesoCycle)
             .name(request.getName())
             .dayIndex(request.getDayIndex())
             .notes(request.getNotes())

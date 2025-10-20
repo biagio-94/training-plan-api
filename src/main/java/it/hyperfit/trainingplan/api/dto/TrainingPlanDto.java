@@ -18,19 +18,15 @@ public class TrainingPlanDto {
     private UUID trainerId;
     private String name;
     private String description;
-    private String notes;
     private Integer totalMicrocycles;
-    private Integer microcycleDurationDays;
     private Integer daysPerMicrocycle;
+    private String notes;
     private LocalDate startDate;
     private LocalDate endDate;
     private TrainingPlanStatus status;
-    private Integer version;
-    private UUID createdBy;
-    private UUID updatedBy;
     private ZonedDateTime createdAt;
     private ZonedDateTime updatedAt;
-    private List<MacroCycleDto> macroCycles;
+    private List<MesoCycleDto> mesoCycles;
     private List<MicrocycleDto> microcycles;
     private List<WorkoutTemplateDto> workoutTemplates;
 }

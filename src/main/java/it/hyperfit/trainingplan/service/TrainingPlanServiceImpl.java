@@ -1,18 +1,19 @@
 package it.hyperfit.trainingplan.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import it.hyperfit.trainingplan.api.dto.CreateTrainingPlanRequest;
+import it.hyperfit.trainingplan.api.dto.StartTrainingPlanRequest;
+import it.hyperfit.trainingplan.api.dto.StartTrainingPlanResponse;
 import it.hyperfit.trainingplan.api.dto.TrainingPlanDto;
+import it.hyperfit.trainingplan.api.dto.TrainingPlanInfoDto;
+import it.hyperfit.trainingplan.api.dto.UpdateTrainingPlanRequest;
 import it.hyperfit.trainingplan.domain.model.Microcycle;
 import it.hyperfit.trainingplan.domain.model.TrainingPlan;
 import it.hyperfit.trainingplan.domain.model.TrainingPlanVersion;
 import it.hyperfit.trainingplan.domain.model.enums.TrainingPlanStatus;
 import it.hyperfit.trainingplan.exception.ResourceNotFoundException;
+import it.hyperfit.trainingplan.mapper.TrainingPlanInfoMapper;
 import it.hyperfit.trainingplan.mapper.TrainingPlanMapper;
 import it.hyperfit.trainingplan.repository.MicrocycleRepository;
 import it.hyperfit.trainingplan.repository.TrainingPlanRepository;
-import it.hyperfit.trainingplan.repository.TrainingPlanVersionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,14 +29,12 @@ public class TrainingPlanServiceImpl implements TrainingPlanService {
 
     private final TrainingPlanRepository trainingPlanRepository;
     private final MicrocycleRepository microcycleRepository;
-    private final TrainingPlanVersionRepository trainingPlanVersionRepository;
-    private final WorkoutInstanceService workoutInstanceService;
     private final TrainingPlanMapper trainingPlanMapper;
-    private final ObjectMapper objectMapper;
+    private final TrainingPlanInfoMapper trainingPlanInfoMapper;
 
     @Override
     @Transactional
-    public TrainingPlanDto createTrainingPlan(CreateTrainingPlanRequest request) {
+    public StartTrainingPlanResponse startTrainingPlan(StartTrainingPlanRequest request) {
         TrainingPlan trainingPlan = trainingPlanMapper.toEntity(request);
         trainingPlan.setStatus(TrainingPlanStatus.draft);
 
@@ -51,7 +50,7 @@ public class TrainingPlanServiceImpl implements TrainingPlanService {
         microcycleRepository.saveAll(microcycles);
         savedPlan.setMicrocycles(new ArrayList<>(microcycles));
 
-        return trainingPlanMapper.toDto(savedPlan);
+        return new StartTrainingPlanResponse(savedPlan.getId());
     }
 
     @Override
@@ -72,47 +71,22 @@ public class TrainingPlanServiceImpl implements TrainingPlanService {
 
     @Override
     @Transactional
-    public TrainingPlanDto generatePlanPreview(UUID trainingPlanId) {
-        workoutInstanceService.generateWorkoutInstances(trainingPlanId);
-        return getTrainingPlanById(trainingPlanId);
-    }
-
-    @Override
-    @Transactional
-    public TrainingPlanDto publishTrainingPlan(UUID trainingPlanId) {
+    public TrainingPlanDto patchTrainingPlan(UUID trainingPlanId, UpdateTrainingPlanRequest request) {
         TrainingPlan trainingPlan = findTrainingPlanOrThrow(trainingPlanId);
-        trainingPlan.setStatus(TrainingPlanStatus.published);
-        trainingPlan.setVersion(trainingPlan.getVersion() + 1);
-
-        createTrainingPlanVersion(trainingPlan);
-
-        TrainingPlan publishedPlan = trainingPlanRepository.save(trainingPlan);
-        return trainingPlanMapper.toDto(publishedPlan);
-    }
-
-    private void createTrainingPlanVersion(TrainingPlan trainingPlan) {
-        try {
-            // First, generate the instances to ensure the snapshot is complete
-            workoutInstanceService.generateWorkoutInstances(trainingPlan.getId());
-
-            TrainingPlanDto planDto = getTrainingPlanById(trainingPlan.getId());
-            String snapshotJson = objectMapper.writeValueAsString(planDto);
-
-            TrainingPlanVersion version = TrainingPlanVersion.builder()
-                .trainingPlan(trainingPlan)
-                .version(trainingPlan.getVersion())
-                .snapshot(snapshotJson)
-                .createdBy(trainingPlan.getUpdatedBy()) // Or the current user
-                .build();
-
-            trainingPlanVersionRepository.save(version);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException("Error creating training plan snapshot", e);
-        }
+        trainingPlanMapper.updateEntityFromDto(request, trainingPlan);
+        TrainingPlan updatedPlan = trainingPlanRepository.save(trainingPlan);
+        return trainingPlanMapper.toDto(updatedPlan);
     }
 
     private TrainingPlan findTrainingPlanOrThrow(UUID trainingPlanId) {
         return trainingPlanRepository.findById(trainingPlanId)
                 .orElseThrow(() -> new ResourceNotFoundException("TrainingPlan", "id", trainingPlanId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public TrainingPlanInfoDto getTrainingPlanInfoById(UUID trainingPlanId) {
+        TrainingPlan trainingPlan = findTrainingPlanOrThrow(trainingPlanId);
+        return trainingPlanInfoMapper.toDto(trainingPlan);
     }
 }

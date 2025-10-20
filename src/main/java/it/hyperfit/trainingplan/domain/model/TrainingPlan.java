@@ -38,13 +38,8 @@ public class TrainingPlan {
 
     private String description;
 
-    private String notes;
-
     @Column(nullable = false)
     private Integer totalMicrocycles;
-
-    @Column(nullable = false)
-    private Integer microcycleDurationDays;
 
     @Column(nullable = false)
     private Integer daysPerMicrocycle;
@@ -78,7 +73,7 @@ public class TrainingPlan {
 
     @OneToMany(mappedBy = "trainingPlan", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @Builder.Default
-    private List<MacroCycle> macroCycles = new ArrayList<>();
+    private List<MesoCycle> mesoCycles = new ArrayList<>();
 
     @OneToMany(mappedBy = "trainingPlan", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @Builder.Default

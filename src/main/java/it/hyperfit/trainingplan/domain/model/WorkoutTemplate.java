@@ -28,8 +28,8 @@ public class WorkoutTemplate {
     private TrainingPlan trainingPlan;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "macro_cycle_id")
-    private MacroCycle macroCycle;
+    @JoinColumn(name = "mesocycle_id")
+    private MesoCycle mesoCycle;
 
     @Column(nullable = false)
     private String name;

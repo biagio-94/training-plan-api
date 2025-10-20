@@ -1,10 +1,10 @@
 package it.hyperfit.trainingplan.domain.model.enums;
 
-public enum MacroCycleFocus {
+public enum MesocycleFocus {
     forza,
     ipertrofia,
     resistenza,
-    mobilità,
+    mobilita,
     recupero,
     personalizzato
 }

@@ -10,7 +10,7 @@ import java.util.UUID;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class WorkoutTemplateDto {
     private UUID id;
-    private UUID macroCycleId;
+    private UUID mesoCycleId;
     private String name;
     private Integer dayIndex;
     private String notes;
