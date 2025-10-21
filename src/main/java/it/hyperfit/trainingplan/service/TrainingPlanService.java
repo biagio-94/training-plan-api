@@ -11,42 +11,42 @@ import java.util.UUID;
 public interface TrainingPlanService {
 
     /**
-     * Creates a new training plan and its associated microcycles.
+     * Starts a new training plan.
      *
-     * @param request The request DTO containing the initial data.
-     * @return The created TrainingPlanDto.
+     * @param request the request to start a new training plan
+     * @return the response containing the ID of the new training plan
      */
     StartTrainingPlanResponse startTrainingPlan(StartTrainingPlanRequest request);
 
     /**
-     * Retrieves a full training plan by its ID.
+     * Gets a training plan by its ID.
      *
-     * @param trainingPlanId The UUID of the training plan.
-     * @return The TrainingPlanDto.
+     * @param trainingPlanId the ID of the training plan to get
+     * @return the training plan
      */
     TrainingPlanDto getTrainingPlanById(UUID trainingPlanId);
 
     /**
-     * Deletes a training plan.
+     * Deletes a training plan by its ID.
      *
-     * @param trainingPlanId The UUID of the training plan to delete.
+     * @param trainingPlanId the ID of the training plan to delete
      */
     void deleteTrainingPlan(UUID trainingPlanId);
 
     /**
-     * Updates a training plan.
+     * Patches a training plan by its ID.
      *
-     * @param trainingPlanId The UUID of the training plan to update.
-     * @param request The request DTO containing the data to update.
-     * @return The updated TrainingPlanDto.
+     * @param trainingPlanId the ID of the training plan to patch
+     * @param request        the patch request
+     * @return the patched training plan
      */
     TrainingPlanDto patchTrainingPlan(UUID trainingPlanId, UpdateTrainingPlanRequest request);
 
     /**
-     * Retrieves a training plan's info by its ID.
+     * Gets the info for a training plan by its ID.
      *
-     * @param trainingPlanId The UUID of the training plan.
-     * @return The TrainingPlanInfoDto.
+     * @param trainingPlanId the ID of the training plan to get info for
+     * @return the training plan info
      */
     TrainingPlanInfoDto getTrainingPlanInfoById(UUID trainingPlanId);
 }

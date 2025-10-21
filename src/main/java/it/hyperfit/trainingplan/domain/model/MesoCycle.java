@@ -1,5 +1,7 @@
 package it.hyperfit.trainingplan.domain.model;
 
+import it.hyperfit.trainingplan.domain.model.TrainingPlan;
+import it.hyperfit.trainingplan.domain.model.Workout;
 import it.hyperfit.trainingplan.domain.model.enums.MesocycleFocus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -10,6 +12,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 import java.time.ZonedDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Data
@@ -27,6 +30,9 @@ public class MesoCycle {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "training_plan_id", nullable = false)
     private TrainingPlan trainingPlan;
+
+    @OneToMany(mappedBy = "mesoCycle", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Workout> workouts;
 
     @Column(nullable = false)
     private String name;

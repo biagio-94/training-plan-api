@@ -1,5 +1,7 @@
 package it.hyperfit.trainingplan.domain.model;
 
+import it.hyperfit.trainingplan.domain.model.MesoCycle;
+import it.hyperfit.trainingplan.domain.model.TrainingPlan;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

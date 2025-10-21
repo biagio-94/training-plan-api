@@ -13,34 +13,64 @@ import org.mapstruct.ReportingPolicy;
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface ProgressionRuleMapper {
 
-    @Mapping(source = "progressionType.id", target = "progressionTypeId")
-    @Mapping(source = "params", target = "params", qualifiedByName = "stringToJsonNode")
-    @Mapping(source = "conditions", target = "conditions", qualifiedByName = "stringToJsonNode")
+    @Mapping(source = "conditions", target = "conditions", qualifiedByName = "stringToMap")
+    @Mapping(source = "params", target = "params", qualifiedByName = "stringToProgressionParams")
     ProgressionRuleDto toDto(ProgressionRule progressionRule);
 
-    @Mapping(source = "progressionTypeId", target = "progressionType.id")
-    @Mapping(source = "params", target = "params", qualifiedByName = "jsonNodeToString")
-    @Mapping(source = "conditions", target = "conditions", qualifiedByName = "jsonNodeToString")
+    @Mapping(target = "progressionType", ignore = true)
+    @Mapping(source = "conditions", target = "conditions", qualifiedByName = "mapToString")
+    @Mapping(source = "params", target = "params", qualifiedByName = "progressionParamsToString")
     ProgressionRule toEntity(ProgressionRuleDto progressionRuleDto);
 
-    @Named("stringToJsonNode")
-    default JsonNode stringToJsonNode(String json) {
+    @Named("stringToMap")
+    default java.util.Map<String, Object> stringToMap(String json) {
         if (json == null) {
             return null;
         }
         try {
             ObjectMapper mapper = new ObjectMapper();
-            return mapper.readTree(json);
+            return mapper.readValue(json, new com.fasterxml.jackson.core.type.TypeReference<java.util.Map<String, Object>>() {});
         } catch (JsonProcessingException e) {
             return null;
         }
     }
 
-    @Named("jsonNodeToString")
-    default String jsonNodeToString(JsonNode jsonNode) {
-        if (jsonNode == null) {
+    @Named("mapToString")
+    default String mapToString(java.util.Map<String, Object> map) {
+        if (map == null) {
             return null;
         }
-        return jsonNode.toString();
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            return mapper.writeValueAsString(map);
+        } catch (JsonProcessingException e) {
+            return null;
+        }
+    }
+
+    @Named("stringToProgressionParams")
+    default it.hyperfit.trainingplan.api.dto.ProgressionParams stringToProgressionParams(String json) {
+        if (json == null) {
+            return null;
+        }
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            return mapper.readValue(json, it.hyperfit.trainingplan.api.dto.ProgressionParams.class);
+        } catch (JsonProcessingException e) {
+            return null;
+        }
+    }
+
+    @Named("progressionParamsToString")
+    default String progressionParamsToString(it.hyperfit.trainingplan.api.dto.ProgressionParams params) {
+        if (params == null) {
+            return null;
+        }
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            return mapper.writeValueAsString(params);
+        } catch (JsonProcessingException e) {
+            return null;
+        }
     }
 }

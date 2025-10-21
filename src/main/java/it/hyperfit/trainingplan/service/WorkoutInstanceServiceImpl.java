@@ -1,5 +1,6 @@
 package it.hyperfit.trainingplan.service;
 
+import it.hyperfit.trainingplan.domain.model.TrainingPlan;
 import it.hyperfit.trainingplan.domain.model.*;
 import it.hyperfit.trainingplan.exception.ResourceNotFoundException;
 import it.hyperfit.trainingplan.repository.TrainingPlanRepository;
@@ -10,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -38,26 +40,24 @@ public class WorkoutInstanceServiceImpl implements WorkoutInstanceService {
                 // Logic to decide if this template applies to this microcycle can be added here.
                 // For now, we assume all templates apply to all microcycles.
 
-                WorkoutInstance instance = WorkoutInstance.builder()
-                        .workoutTemplate(template)
-                        .microcycle(microcycle)
-                        .build();
+                WorkoutInstance instance = new WorkoutInstance();
+                instance.setWorkoutTemplate(template);
+                instance.setMicrocycle(microcycle);
 
                 List<WorkoutInstanceExercise> instanceExercises = new ArrayList<>();
                 for (WorkoutTemplateExercise templateExercise : template.getWorkoutTemplateExercises()) {
-                    ProgressionCalculationService.CalculatedParams params =
+                    it.hyperfit.trainingplan.api.dto.ProgressionParams params =
                             progressionCalculationService.calculate(templateExercise, microcycle.getMicrocycleIndex());
 
-                    WorkoutInstanceExercise instanceExercise = WorkoutInstanceExercise.builder()
-                            .workoutInstance(instance)
-                            .workoutTemplateExercise(templateExercise)
-                            .exercise(templateExercise.getExercise())
-                            .position(templateExercise.getPosition())
-                            .sets(params.getSets())
-                            .reps(params.getReps())
-                            .notes(templateExercise.getNotes())
-                            // RPE and other calculated fields can be added here
-                            .build();
+                    WorkoutInstanceExercise instanceExercise = new WorkoutInstanceExercise();
+                    instanceExercise.setWorkoutInstance(instance);
+                    instanceExercise.setWorkoutTemplateExercise(templateExercise);
+                    instanceExercise.setExercise(templateExercise.getExercise());
+                    instanceExercise.setPosition(templateExercise.getPosition());
+                    instanceExercise.setSets(params.getSets());
+                    instanceExercise.setReps(params.getReps());
+                    instanceExercise.setNotes(templateExercise.getNotes());
+                    // RPE and other calculated fields can be added here
                     instanceExercises.add(instanceExercise);
                 }
                 instance.setWorkoutInstanceExercises(instanceExercises);

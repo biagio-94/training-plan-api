@@ -20,6 +20,34 @@ import java.util.UUID;
 @Table(name = "workout_template_exercises")
 public class WorkoutTemplateExercise {
 
+    public void setWorkoutTemplate(WorkoutTemplate workoutTemplate) {
+    }
+
+    public void setExercise(Exercise exercise) {
+    }
+
+    public void setConfiguredExercise(ConfiguredExercise prescription) {
+    }
+
+    public void setPosition(int incrementAndGet) {
+    }
+
+    public ConfiguredExercise getConfiguredExercise() {
+        return configuredExercise;
+    }
+
+    public Exercise getExercise() {
+        return exercise;
+    }
+
+    public Integer getPosition() {
+        return position;
+    }
+
+    public String getNotes() {
+        return notes;
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;

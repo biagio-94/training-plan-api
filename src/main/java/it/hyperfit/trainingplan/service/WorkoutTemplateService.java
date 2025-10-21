@@ -11,24 +11,24 @@ public interface WorkoutTemplateService {
     /**
      * Creates a new workout template.
      *
-     * @param request The request DTO containing the template details.
-     * @return The created WorkoutTemplateDto.
+     * @param request the request to create a new workout template
+     * @return the created workout template
      */
     WorkoutTemplateDto createWorkoutTemplate(CreateWorkoutTemplateRequest request);
 
     /**
-     * Assigns a list of exercise prescriptions to a workout template.
+     * Assigns prescriptions to a workout template.
      *
-     * @param workoutTemplateId The ID of the workout template.
-     * @param request The request DTO containing the list of prescription IDs.
-     * @return The updated WorkoutTemplateDto.
+     * @param workoutTemplateId the ID of the workout template
+     * @param request           the request to assign prescriptions
+     * @return the updated workout template
      */
     WorkoutTemplateDto assignPrescriptionsToWorkoutTemplate(UUID workoutTemplateId, AssignPrescriptionsToWorkoutTemplateRequest request);
 
     /**
      * Deletes a workout template.
      *
-     * @param workoutTemplateId The ID of the workout template to delete.
+     * @param workoutTemplateId the ID of the workout template to delete
      */
     void deleteWorkoutTemplate(UUID workoutTemplateId);
 }

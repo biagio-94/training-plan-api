@@ -4,43 +4,38 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import it.hyperfit.trainingplan.api.dto.ProgressionParams;
 import it.hyperfit.trainingplan.api.dto.ProgressionRuleDto;
 import it.hyperfit.trainingplan.domain.model.ConfiguredExercise;
 import it.hyperfit.trainingplan.domain.model.WorkoutTemplateExercise;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 @Service
+@RequiredArgsConstructor
 public class ProgressionCalculationService {
 
     private final ObjectMapper objectMapper;
 
-    public ProgressionCalculationService(ObjectMapper objectMapper) {
-        this.objectMapper = objectMapper;
-    }
+    public ProgressionParams calculate(WorkoutTemplateExercise exercise, int microcycleIndex) {
+        ProgressionParams baseParams = new ProgressionParams();
+        baseParams.setSets(exercise.getSets());
+        baseParams.setReps(exercise.getReps());
 
-    @Data
-    @NoArgsConstructor
-    @AllArgsConstructor
-    public static class CalculatedParams {
-        private Integer sets;
-        private String reps;
-        private BigDecimal rpe;
-    }
-
-    public CalculatedParams calculate(WorkoutTemplateExercise exercise, int microcycleIndex) {
         if (exercise.getConfiguredExercise() == null || exercise.getConfiguredExercise().getProgressionData() == null) {
-            return new CalculatedParams(exercise.getSets(), exercise.getReps(), null);
+            return baseParams;
         }
 
         ConfiguredExercise prescription = exercise.getConfiguredExercise();
-        CalculatedParams baseParams = new CalculatedParams(prescription.getSets(), prescription.getReps(), prescription.getRpe());
+        baseParams.setSets(prescription.getSets());
+        baseParams.setReps(prescription.getReps());
+        baseParams.setRpe(prescription.getRpe());
 
         try {
             List<ProgressionRuleDto> rules = objectMapper.readValue(prescription.getProgressionData(), new TypeReference<>() {});
@@ -50,23 +45,23 @@ public class ProgressionCalculationService {
         }
     }
 
-    private CalculatedParams applyRules(CalculatedParams baseParams, List<ProgressionRuleDto> rules, int targetMicrocycle) {
+    private ProgressionParams applyRules(ProgressionParams baseParams, List<ProgressionRuleDto> rules, int targetMicrocycle) {
         BigDecimal totalRpeChange = BigDecimal.ZERO;
         int totalSetsChange = 0;
         int totalRepsChange = 0;
 
         for (ProgressionRuleDto rule : rules) {
-            if (targetMicrocycle < rule.getStartMicrocycle()) {
+            if (targetMicrocycle < rule.getStartMC()) {
                 continue;
             }
 
-            JsonNode params = rule.getParams();
-            double change = params.has("change") ? params.get("change").asDouble(0) : 0;
-            int freq = params.has("freq") ? params.get("freq").asInt(1) : 1;
-            int duration = params.has("duration") ? params.get("duration").asInt(1) : 1;
-            int repeat = params.has("repeat") ? params.get("repeat").asInt(1) : 1;
-            int maxApps = params.has("maxApplications") ? params.get("maxApplications").asInt(Integer.MAX_VALUE) : Integer.MAX_VALUE;
-            int startMC = rule.getStartMicrocycle();
+            it.hyperfit.trainingplan.api.dto.ProgressionParams params = rule.getParams();
+            double change = params.getChange() != null ? params.getChange() : 0;
+            int freq = params.getFreq() != null ? params.getFreq() : 1;
+            int duration = params.getDuration() != null ? params.getDuration() : 1;
+            int repeat = params.getRepeat() != null ? params.getRepeat() : 1;
+            int maxApps = params.getMaxApplications() != null ? params.getMaxApplications() : Integer.MAX_VALUE;
+            int startMC = rule.getStartMC();
 
             int applications = 0;
             for (int r = 0; r < repeat && applications < maxApps; r++) {
@@ -89,16 +84,16 @@ public class ProgressionCalculationService {
             }
         }
 
-        int finalSets = baseParams.getSets() + totalSetsChange;
-        BigDecimal finalRpe = baseParams.getRpe() != null ? baseParams.getRpe().add(totalRpeChange) : null;
-        String finalReps = baseParams.getReps();
+        ProgressionParams finalParams = new ProgressionParams();
+        finalParams.setSets(baseParams.getSets() + totalSetsChange);
+        finalParams.setRpe(baseParams.getRpe() != null ? baseParams.getRpe().add(totalRpeChange) : null);
         try {
             int baseReps = Integer.parseInt(baseParams.getReps());
-            finalReps = String.valueOf(baseReps + totalRepsChange);
+            finalParams.setReps(String.valueOf(baseReps + totalRepsChange));
         } catch (NumberFormatException e) {
-            // Ignore if reps is not a simple number (e.g., a range)
+            finalParams.setReps(baseParams.getReps());
         }
 
-        return new CalculatedParams(finalSets, finalReps, finalRpe);
+        return finalParams;
     }
 }

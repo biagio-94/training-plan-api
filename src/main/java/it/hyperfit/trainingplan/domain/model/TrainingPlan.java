@@ -1,5 +1,8 @@
 package it.hyperfit.trainingplan.domain.model;
 
+import it.hyperfit.trainingplan.domain.model.MesoCycle;
+import it.hyperfit.trainingplan.domain.model.Microcycle;
+import it.hyperfit.trainingplan.domain.model.WorkoutTemplate;
 import it.hyperfit.trainingplan.domain.model.enums.TrainingPlanStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -22,6 +25,10 @@ import java.util.UUID;
 @Entity
 @Table(name = "training_plans")
 public class TrainingPlan {
+
+    public List<Microcycle> getMicrocycles() {
+        return microcycles;
+    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

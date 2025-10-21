@@ -3,9 +3,9 @@ package it.hyperfit.trainingplan.service;
 import it.hyperfit.trainingplan.api.dto.AssignPrescriptionsToWorkoutTemplateRequest;
 import it.hyperfit.trainingplan.api.dto.CreateWorkoutTemplateRequest;
 import it.hyperfit.trainingplan.api.dto.WorkoutTemplateDto;
-import it.hyperfit.trainingplan.domain.model.ConfiguredExercise;
 import it.hyperfit.trainingplan.domain.model.MesoCycle;
 import it.hyperfit.trainingplan.domain.model.TrainingPlan;
+import it.hyperfit.trainingplan.domain.model.ConfiguredExercise;
 import it.hyperfit.trainingplan.domain.model.WorkoutTemplate;
 import it.hyperfit.trainingplan.domain.model.WorkoutTemplateExercise;
 import it.hyperfit.trainingplan.exception.ResourceNotFoundException;
@@ -43,13 +43,12 @@ public class WorkoutTemplateServiceImpl implements WorkoutTemplateService {
                 .orElseThrow(() -> new ResourceNotFoundException("MesoCycle", "id", request.getMesoCycleId()));
         }
 
-        WorkoutTemplate workoutTemplate = WorkoutTemplate.builder()
-            .trainingPlan(trainingPlan)
-            .mesoCycle(mesoCycle)
-            .name(request.getName())
-            .dayIndex(request.getDayIndex())
-            .notes(request.getNotes())
-            .build();
+        WorkoutTemplate workoutTemplate = new WorkoutTemplate();
+        workoutTemplate.setTrainingPlan(trainingPlan);
+        workoutTemplate.setMesoCycle(mesoCycle);
+        workoutTemplate.setName(request.getName());
+        workoutTemplate.setDayIndex(request.getDayIndex());
+        workoutTemplate.setNotes(request.getNotes());
 
         WorkoutTemplate savedTemplate = workoutTemplateRepository.save(workoutTemplate);
         return workoutTemplateMapper.toDto(savedTemplate);
@@ -71,14 +70,16 @@ public class WorkoutTemplateServiceImpl implements WorkoutTemplateService {
 
         AtomicInteger position = new AtomicInteger(0);
         List<WorkoutTemplateExercise> assignments = prescriptions.stream()
-            .map(prescription -> WorkoutTemplateExercise.builder()
-                .workoutTemplate(workoutTemplate)
-                .exercise(prescription.getBaseExercise())
-                .configuredExercise(prescription) // Link to the prescription
-                .position(position.incrementAndGet())
+            .map(prescription -> {
+                WorkoutTemplateExercise exercise = new WorkoutTemplateExercise();
+                exercise.setWorkoutTemplate(workoutTemplate);
+                exercise.setExercise(prescription.getBaseExercise());
+                exercise.setConfiguredExercise(prescription); // Link to the prescription
+                exercise.setPosition(position.incrementAndGet());
                 // The details (sets, reps, progressions) are now stored in the linked ConfiguredExercise
                 // This makes ConfiguredExercise the single source of truth for the prescription
-                .build())
+                return exercise;
+            })
             .collect(Collectors.toList());
 
         workoutTemplateExerciseRepository.saveAll(assignments);

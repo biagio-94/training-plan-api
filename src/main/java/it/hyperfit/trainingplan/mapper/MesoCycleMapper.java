@@ -4,34 +4,39 @@ import it.hyperfit.trainingplan.api.dto.CreateMesoCycleRequest;
 import it.hyperfit.trainingplan.api.dto.MesoCycleDto;
 import it.hyperfit.trainingplan.api.dto.UpdateMesoCycleRequest;
 import it.hyperfit.trainingplan.domain.model.MesoCycle;
+import it.hyperfit.trainingplan.domain.model.enums.MesocycleFocus;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
-import org.mapstruct.ReportingPolicy;
+import org.mapstruct.Named;
 
-import java.util.List;
-import java.util.UUID;
-
-@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
+@Mapper(componentModel = "spring", uses = {WorkoutMapper.class})
 public interface MesoCycleMapper {
 
     @Mapping(source = "id", target = "mesoCycleId")
     @Mapping(source = "trainingPlan.id", target = "trainingPlanId")
+    @Mapping(source = "focus", target = "focus", qualifiedByName = "mesocycleFocusToString")
     MesoCycleDto toDto(MesoCycle mesoCycle);
 
-    MesoCycle toEntity(CreateMesoCycleRequest dto);
+    @Mapping(source = "mesoCycleId", target = "id")
+    @Mapping(source = "trainingPlanId", target = "trainingPlan.id")
+    @Mapping(source = "focus", target = "focus", qualifiedByName = "stringToMesocycleFocus")
+    @Mapping(target = "workouts", ignore = true)
+    MesoCycle toEntity(MesoCycleDto mesoCycleDto);
 
-    List<MesoCycleDto> toDtoList(List<MesoCycle> mesoCycles);
+    @Mapping(target = "workouts", ignore = true)
+    MesoCycle toEntity(CreateMesoCycleRequest request);
 
-    void updateEntityFromDto(UpdateMesoCycleRequest dto, @MappingTarget MesoCycle entity);
+    @Mapping(target = "workouts", ignore = true)
+    void updateEntityFromDto(UpdateMesoCycleRequest request, @MappingTarget MesoCycle mesoCycle);
 
-    default UUID map(Long value) {
-        if (value == null) return null;
-        return new UUID(0L, value);
+    @Named("mesocycleFocusToString")
+    default String mesocycleFocusToString(MesocycleFocus focus) {
+        return focus.name();
     }
 
-    default Long map(UUID uuid) {
-        if (uuid == null) return null;
-        return uuid.getLeastSignificantBits();
+    @Named("stringToMesocycleFocus")
+    default MesocycleFocus stringToMesocycleFocus(String focus) {
+        return MesocycleFocus.valueOf(focus);
     }
 }

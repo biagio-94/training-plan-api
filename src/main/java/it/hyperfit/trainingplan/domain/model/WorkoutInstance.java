@@ -20,6 +20,12 @@ import java.util.UUID;
 @Table(name = "workout_instances")
 public class WorkoutInstance {
 
+    public void setWorkoutTemplate(WorkoutTemplate template) {
+    }
+
+    public void setMicrocycle(Microcycle microcycle) {
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;

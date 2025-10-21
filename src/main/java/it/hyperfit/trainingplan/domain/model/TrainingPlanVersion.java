@@ -1,6 +1,7 @@
 package it.hyperfit.trainingplan.domain.model;
 
 import io.hypersistence.utils.hibernate.type.json.JsonBinaryType;
+import it.hyperfit.trainingplan.domain.model.TrainingPlan;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

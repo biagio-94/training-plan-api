@@ -1,15 +1,17 @@
-package it.hyperfit.trainingplan.service;
+package it.hyperfit.trainingplan.service.impl;
 
+import it.hyperfit.trainingplan.service.MesoCycleService;
 import it.hyperfit.trainingplan.api.dto.CreateMesoCycleRequest;
 import it.hyperfit.trainingplan.api.dto.MesoCycleDto;
 import it.hyperfit.trainingplan.api.dto.UpdateMesoCycleRequest;
 import it.hyperfit.trainingplan.domain.model.MesoCycle;
-import it.hyperfit.trainingplan.domain.model.Microcycle;
+import it.hyperfit.trainingplan.domain.model.Workout;
 import it.hyperfit.trainingplan.domain.model.TrainingPlan;
 import it.hyperfit.trainingplan.exception.ResourceNotFoundException;
 import it.hyperfit.trainingplan.mapper.MesoCycleMapper;
 import it.hyperfit.trainingplan.repository.MesoCycleRepository;
 import it.hyperfit.trainingplan.repository.TrainingPlanRepository;
+import it.hyperfit.trainingplan.repository.WorkoutRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,80 +24,70 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class MesoCycleServiceImpl implements MesoCycleService {
 
-    private final TrainingPlanRepository trainingPlanRepository;
     private final MesoCycleRepository mesoCycleRepository;
+    private final WorkoutRepository workoutRepository;
+    private final TrainingPlanRepository trainingPlanRepository;
     private final MesoCycleMapper mesoCycleMapper;
 
-    @Override
     @Transactional
     public List<MesoCycleDto> replaceMesoCycles(UUID trainingPlanId, List<CreateMesoCycleRequest> request) {
         TrainingPlan trainingPlan = trainingPlanRepository.findById(trainingPlanId)
-                .orElseThrow(() -> new ResourceNotFoundException("TrainingPlan", "id", trainingPlanId));
+                .orElseThrow(() -> new ResourceNotFoundException("TrainingPlan not found with id: " + trainingPlanId));
 
-        // By clearing the list and letting orphanRemoval=true do the work,
-        // we ensure old phases are deleted from the database.
-        trainingPlan.getMesoCycles().clear();
+        mesoCycleRepository.deleteByTrainingPlanId(trainingPlanId);
 
-        // Create new phases and add them to the plan
-        List<MesoCycle> newPhases = request.stream()
+        List<MesoCycle> mesoCycles = request.stream()
                 .map(mesoCycleMapper::toEntity)
-                .peek(phase -> phase.setTrainingPlan(trainingPlan))
+                .peek(mesoCycle -> mesoCycle.setTrainingPlan(trainingPlan))
                 .collect(Collectors.toList());
-        trainingPlan.getMesoCycles().addAll(newPhases);
 
-        // Associate microcycles with the new phases.
-        // This relies on the new phases being part of the managed trainingPlan entity.
-        associateMicrocyclesToPhases(trainingPlan);
+        mesoCycleRepository.saveAll(mesoCycles);
 
-        TrainingPlan savedPlan = trainingPlanRepository.save(trainingPlan);
-
-        return savedPlan.getMesoCycles().stream()
+        return mesoCycles.stream()
                 .map(mesoCycleMapper::toDto)
                 .collect(Collectors.toList());
     }
 
-    @Override
     @Transactional
     public MesoCycleDto createMesoCycle(UUID trainingPlanId, CreateMesoCycleRequest request) {
         TrainingPlan trainingPlan = trainingPlanRepository.findById(trainingPlanId)
-                .orElseThrow(() -> new ResourceNotFoundException("TrainingPlan", "id", trainingPlanId));
+                .orElseThrow(() -> new ResourceNotFoundException("TrainingPlan not found with id: " + trainingPlanId));
+
         MesoCycle mesoCycle = mesoCycleMapper.toEntity(request);
         mesoCycle.setTrainingPlan(trainingPlan);
+
         MesoCycle savedMesoCycle = mesoCycleRepository.save(mesoCycle);
         return mesoCycleMapper.toDto(savedMesoCycle);
     }
 
-    @Override
     @Transactional
     public MesoCycleDto patchMesoCycle(UUID mesoCycleId, UpdateMesoCycleRequest request) {
         MesoCycle mesoCycle = mesoCycleRepository.findById(mesoCycleId)
-                .orElseThrow(() -> new ResourceNotFoundException("MesoCycle", "id", mesoCycleId));
+                .orElseThrow(() -> new ResourceNotFoundException("MesoCycle not found with id: " + mesoCycleId));
+
         mesoCycleMapper.updateEntityFromDto(request, mesoCycle);
+
         MesoCycle updatedMesoCycle = mesoCycleRepository.save(mesoCycle);
         return mesoCycleMapper.toDto(updatedMesoCycle);
     }
 
-    @Override
     @Transactional
     public void deleteMesoCycle(UUID mesoCycleId) {
-        if (!mesoCycleRepository.existsById(mesoCycleId)) {
-            throw new ResourceNotFoundException("MesoCycle", "id", mesoCycleId);
-        }
         mesoCycleRepository.deleteById(mesoCycleId);
     }
 
-    private void associateMicrocyclesToPhases(TrainingPlan plan) {
-        List<Microcycle> allMicrocycles = plan.getMicrocycles();
+    @Transactional
+    public MesoCycleDto assignWorkoutsToMesoCycle(UUID mesoCycleId, List<UUID> workoutIds) {
+        MesoCycle mesoCycle = mesoCycleRepository.findById(mesoCycleId)
+                .orElseThrow(() -> new ResourceNotFoundException("MesoCycle not found with id: " + mesoCycleId));
 
-        // First, reset all existing associations
-        allMicrocycles.forEach(micro -> micro.setMesoCycle(null));
+        List<Workout> workouts = workoutRepository.findAllById(workoutIds);
+        workouts.forEach(workout -> workout.setMesoCycle(mesoCycle));
 
-        // Then, create the new associations
-        for (MesoCycle phase : plan.getMesoCycles()) {
-            allMicrocycles.stream()
-                .filter(micro -> micro.getMicrocycleIndex() >= phase.getStartMicrocycle() &&
-                                 micro.getMicrocycleIndex() <= phase.getEndMicrocycle())
-                .forEach(micro -> micro.setMesoCycle(phase));
-        }
+        mesoCycle.getWorkouts().clear();
+        mesoCycle.getWorkouts().addAll(workouts);
+
+        MesoCycle updatedMesoCycle = mesoCycleRepository.save(mesoCycle);
+        return mesoCycleMapper.toDto(updatedMesoCycle);
     }
 }

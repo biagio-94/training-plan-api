@@ -1,26 +1,21 @@
 package it.hyperfit.trainingplan.api.dto;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.JsonNode;
 import lombok.Data;
 
-import java.util.UUID;
+import java.util.Map;
 
 @Data
-@JsonInclude(JsonInclude.Include.NON_NULL)
 public class ProgressionRuleDto {
-
-    private UUID id;
-
+    private String id;
     private String progressionTypeId;
-
-    private JsonNode params;
-
-    private Integer startMicrocycle;
-
-    private Integer durationMicrocycles;
-
+    private String type;
+    private ProgressionParams params;
+    private Double change;
+    private Integer freq;
+    private Integer startMC;
+    private Integer duration;
+    private Integer repeat;
     private Integer maxApplications;
-
-    private JsonNode conditions;
+    private Map<String, Object> conditions;
+    private String note;
 }
