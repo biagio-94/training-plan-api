@@ -37,11 +37,11 @@ public class Exercise {
     private String description;
 
     @Type(ListArrayType.class)
-    @Column(name = "primary_muscles", columnDefinition = "text[]")
+    @Column(name = "primary_muscles")
     private List<String> primaryMuscles;
 
     @Type(ListArrayType.class)
-    @Column(name = "secondary_muscles", columnDefinition = "text[]")
+    @Column(name = "secondary_muscles")
     private List<String> secondaryMuscles;
 
     @Type(JsonBinaryType.class)
@@ -49,7 +49,7 @@ public class Exercise {
     private String muscleDistribution;
 
     @Type(ListArrayType.class)
-    @Column(name = "equipment", columnDefinition = "text[]")
+    @Column(name = "equipment")
     private List<String> equipment;
 
     @Enumerated(EnumType.STRING)
@@ -58,7 +58,7 @@ public class Exercise {
     private ExerciseDifficulty difficulty;
 
     @Type(ListArrayType.class)
-    @Column(name = "tags", columnDefinition = "text[]")
+    @Column(name = "tags")
     private List<String> tags;
 
     private BigDecimal averageRepTime;
