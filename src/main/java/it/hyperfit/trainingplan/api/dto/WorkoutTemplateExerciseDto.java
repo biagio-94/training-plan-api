@@ -19,5 +19,4 @@ public class WorkoutTemplateExerciseDto {
     private String tempo;
     private String notes;
     private BigDecimal estimatedMinutes;
-    private List<ProgressionRuleDto> progressions;
 }

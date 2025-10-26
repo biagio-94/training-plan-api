@@ -17,5 +17,4 @@ public class MicrocycleDto {
     private LocalDate startDate;
     private LocalDate endDate;
     private String notes;
-    private List<WorkoutInstanceDto> workoutInstances;
 }

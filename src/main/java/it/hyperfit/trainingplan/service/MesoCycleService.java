@@ -42,13 +42,4 @@ public interface MesoCycleService {
      * @param mesoCycleId the ID of the mesocycle to delete
      */
     void deleteMesoCycle(UUID mesoCycleId);
-
-    /**
-     * Assigns workouts to a mesocycle.
-     *
-     * @param mesoCycleId the ID of the mesocycle
-     * @param workoutIds  the IDs of the workouts to assign
-     * @return the updated mesocycle
-     */
-    MesoCycleDto assignWorkoutsToMesoCycle(UUID mesoCycleId, List<UUID> workoutIds);
 }

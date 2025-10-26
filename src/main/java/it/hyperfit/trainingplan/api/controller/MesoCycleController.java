@@ -1,6 +1,5 @@
 package it.hyperfit.trainingplan.api.controller;
 
-import it.hyperfit.trainingplan.api.dto.AssignWorkoutsRequest;
 import it.hyperfit.trainingplan.api.dto.CreateMesoCycleRequest;
 import it.hyperfit.trainingplan.api.dto.MesoCycleDto;
 import it.hyperfit.trainingplan.api.dto.UpdateMesoCycleRequest;
@@ -49,13 +48,5 @@ public class MesoCycleController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteMesoCycle(@PathVariable UUID mesoCycleId) {
         mesoCycleService.deleteMesoCycle(mesoCycleId);
-    }
-
-    @PostMapping("/{mesoCycleId}/workouts")
-    public ResponseEntity<MesoCycleDto> assignWorkoutsToMesoCycle(
-            @PathVariable UUID mesoCycleId,
-            @RequestBody AssignWorkoutsRequest request) {
-        MesoCycleDto updatedMesoCycle = mesoCycleService.assignWorkoutsToMesoCycle(mesoCycleId, request.getWorkoutIds());
-        return ResponseEntity.ok(updatedMesoCycle);
     }
 }

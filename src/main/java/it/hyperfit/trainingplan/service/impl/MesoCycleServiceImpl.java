@@ -5,13 +5,11 @@ import it.hyperfit.trainingplan.api.dto.CreateMesoCycleRequest;
 import it.hyperfit.trainingplan.api.dto.MesoCycleDto;
 import it.hyperfit.trainingplan.api.dto.UpdateMesoCycleRequest;
 import it.hyperfit.trainingplan.domain.model.MesoCycle;
-import it.hyperfit.trainingplan.domain.model.Workout;
 import it.hyperfit.trainingplan.domain.model.TrainingPlan;
 import it.hyperfit.trainingplan.exception.ResourceNotFoundException;
 import it.hyperfit.trainingplan.mapper.MesoCycleMapper;
 import it.hyperfit.trainingplan.repository.MesoCycleRepository;
 import it.hyperfit.trainingplan.repository.TrainingPlanRepository;
-import it.hyperfit.trainingplan.repository.WorkoutRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,7 +23,6 @@ import java.util.stream.Collectors;
 public class MesoCycleServiceImpl implements MesoCycleService {
 
     private final MesoCycleRepository mesoCycleRepository;
-    private final WorkoutRepository workoutRepository;
     private final TrainingPlanRepository trainingPlanRepository;
     private final MesoCycleMapper mesoCycleMapper;
 
@@ -74,20 +71,5 @@ public class MesoCycleServiceImpl implements MesoCycleService {
     @Transactional
     public void deleteMesoCycle(UUID mesoCycleId) {
         mesoCycleRepository.deleteById(mesoCycleId);
-    }
-
-    @Transactional
-    public MesoCycleDto assignWorkoutsToMesoCycle(UUID mesoCycleId, List<UUID> workoutIds) {
-        MesoCycle mesoCycle = mesoCycleRepository.findById(mesoCycleId)
-                .orElseThrow(() -> new ResourceNotFoundException("MesoCycle not found with id: " + mesoCycleId));
-
-        List<Workout> workouts = workoutRepository.findAllById(workoutIds);
-        workouts.forEach(workout -> workout.setMesoCycle(mesoCycle));
-
-        mesoCycle.getWorkouts().clear();
-        mesoCycle.getWorkouts().addAll(workouts);
-
-        MesoCycle updatedMesoCycle = mesoCycleRepository.save(mesoCycle);
-        return mesoCycleMapper.toDto(updatedMesoCycle);
     }
 }

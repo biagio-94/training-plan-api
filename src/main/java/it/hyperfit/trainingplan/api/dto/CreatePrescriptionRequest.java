@@ -27,10 +27,4 @@ public class CreatePrescriptionRequest {
     private String tempo;
 
     private String notes;
-
-    private List<ProgressionRuleDto> rules;
-
-    public List<ProgressionRuleDto> getRules() {
-        return rules;
-    }
 }

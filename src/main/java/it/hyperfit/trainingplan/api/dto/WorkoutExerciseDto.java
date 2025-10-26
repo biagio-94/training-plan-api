@@ -14,6 +14,5 @@ public class WorkoutExerciseDto {
     private Integer sets;
     private String reps;
     private String tempo;
-    private List<AppliedProgressionDto> progressions;
     private Double estimatedMinutes;
 }

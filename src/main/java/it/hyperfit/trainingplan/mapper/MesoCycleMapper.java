@@ -10,7 +10,7 @@ import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.Named;
 
-@Mapper(componentModel = "spring", uses = {WorkoutMapper.class})
+@Mapper(componentModel = "spring")
 public interface MesoCycleMapper {
 
     @Mapping(source = "id", target = "mesoCycleId")
@@ -21,13 +21,10 @@ public interface MesoCycleMapper {
     @Mapping(source = "mesoCycleId", target = "id")
     @Mapping(source = "trainingPlanId", target = "trainingPlan.id")
     @Mapping(source = "focus", target = "focus", qualifiedByName = "stringToMesocycleFocus")
-    @Mapping(target = "workouts", ignore = true)
     MesoCycle toEntity(MesoCycleDto mesoCycleDto);
 
-    @Mapping(target = "workouts", ignore = true)
     MesoCycle toEntity(CreateMesoCycleRequest request);
 
-    @Mapping(target = "workouts", ignore = true)
     void updateEntityFromDto(UpdateMesoCycleRequest request, @MappingTarget MesoCycle mesoCycle);
 
     @Named("mesocycleFocusToString")
