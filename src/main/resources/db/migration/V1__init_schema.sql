@@ -192,57 +192,15 @@ CREATE INDEX idx_exercises_primary_muscle ON exercises USING gin (primary_muscle
 CREATE INDEX idx_exercises_equipment ON exercises USING gin (equipment);
 
 -- ============================
--- WORKOUT TEMPLATES (opzionali, collegabili a mesocycle)
--- ============================
-CREATE TABLE workout_templates (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  training_plan_id UUID NOT NULL REFERENCES training_plans(id) ON DELETE CASCADE,
-  mesocycle_id UUID REFERENCES mesocycles(id) ON DELETE SET NULL,
-  name TEXT NOT NULL,
-  description TEXT,
-  created_by UUID,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-CREATE TRIGGER trg_workout_templates_updated
-  BEFORE UPDATE ON workout_templates
-  FOR EACH ROW EXECUTE FUNCTION set_updated_at_column();
-
-CREATE INDEX idx_workout_templates_plan ON workout_templates (training_plan_id);
-CREATE INDEX idx_workout_templates_meso ON workout_templates (mesocycle_id);
-
--- ============================
--- WORKOUT TEMPLATE EXERCISES (ricetta)
--- NOTA: senza configured_exercise_id
--- ============================
-CREATE TABLE workout_template_exercises (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  workout_template_id UUID NOT NULL REFERENCES workout_templates(id) ON DELETE CASCADE,
-  exercise_id UUID NOT NULL REFERENCES exercises(id),
-  position INTEGER NOT NULL,
-  sets INTEGER,
-  reps TEXT,
-  tempo TEXT,
-  estimated_minutes NUMERIC(10,2),
-  notes TEXT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  UNIQUE (workout_template_id, position)
-);
-CREATE TRIGGER trg_wte_updated
-  BEFORE UPDATE ON workout_template_exercises
-  FOR EACH ROW EXECUTE FUNCTION set_updated_at_column();
-
-CREATE INDEX idx_wte_template ON workout_template_exercises (workout_template_id);
-CREATE INDEX idx_wte_exercise ON workout_template_exercises (exercise_id);
-
--- ============================
 -- WORKOUT_EXERCISES (esercizi materializzati per workout)
--- NOTA: senza configured_exercise_id
+-- NOTE:
+--  - rimuoviamo ogni riferimento a template
+--  - aggiungiamo training_plan_id denormalizzato per query veloci (mantenuto tramite trigger)
 -- ============================
 CREATE TABLE workout_exercises (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   workout_id UUID NOT NULL REFERENCES workouts(id) ON DELETE CASCADE,
+  training_plan_id UUID NOT NULL REFERENCES training_plans(id) ON DELETE CASCADE,
   exercise_id UUID NOT NULL REFERENCES exercises(id),
   position INTEGER NOT NULL,
   sets INTEGER,
@@ -254,12 +212,48 @@ CREATE TABLE workout_exercises (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- trigger updated_at
+CREATE TRIGGER trg_workout_exercises_updated
+  BEFORE UPDATE ON workout_exercises
+  FOR EACH ROW EXECUTE FUNCTION set_updated_at_column();
+
+-- trigger per popolare/validare training_plan_id basato sul workout
+CREATE OR REPLACE FUNCTION set_workout_exercise_training_plan() RETURNS TRIGGER AS $$
+DECLARE
+  tp_uuid UUID;
+BEGIN
+  SELECT training_plan_id INTO tp_uuid FROM workouts WHERE id = NEW.workout_id;
+  IF tp_uuid IS NULL THEN
+    RAISE EXCEPTION 'Workout % not found or has no training_plan_id', NEW.workout_id;
+  END IF;
+  -- sovrascrive/assicura coerenza
+  NEW.training_plan_id := tp_uuid;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_set_workout_exercise_training_plan
+  BEFORE INSERT OR UPDATE ON workout_exercises
+  FOR EACH ROW EXECUTE FUNCTION set_workout_exercise_training_plan();
+
+CREATE INDEX idx_workout_exercises_workout ON workout_exercises (workout_id);
+CREATE INDEX idx_workout_exercises_exercise ON workout_exercises (exercise_id);
+CREATE INDEX idx_workout_exercises_plan ON workout_exercises (training_plan_id);
+
+-- ============================
+-- CONFIGURED_EXERCISES (esercizi configurati materializzati / legati al workout)
+-- NOTE:
+--  - rimosso riferimento a workout_template_exercise_id (non usiamo template)
+--  - collegamento primario a workout_exercise_id (NOT NULL)
+--  - aggiunto training_plan_id denormalizzato (popolato tramite trigger) per query dirette
+-- ============================
 CREATE TABLE configured_exercises (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID,
-    base_exercise_id UUID,
-    workout_template_exercise_id UUID REFERENCES workout_template_exercises(id) ON DELETE CASCADE,
-    workout_exercise_id UUID REFERENCES workout_exercises(id) ON DELETE CASCADE,
+    base_exercise_id UUID REFERENCES exercises(id),
+    -- workout_template_exercise_id rimosso perché non usiamo template
+    workout_exercise_id UUID NOT NULL REFERENCES workout_exercises(id) ON DELETE CASCADE,
+    training_plan_id UUID NOT NULL REFERENCES training_plans(id) ON DELETE CASCADE,
     notes TEXT,
     name VARCHAR(255),
     progression_data JSONB,
@@ -271,19 +265,45 @@ CREATE TABLE configured_exercises (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
 CREATE TRIGGER trg_configured_exercises_updated
   BEFORE UPDATE ON configured_exercises
   FOR EACH ROW EXECUTE FUNCTION set_updated_at_column();
 
+-- trigger per popolare/validare training_plan_id basato sul workout_exercise -> workout -> training_plan
+CREATE OR REPLACE FUNCTION set_configured_exercise_training_plan() RETURNS TRIGGER AS $$
+DECLARE
+  tp_uuid UUID;
+BEGIN
+  IF NEW.workout_exercise_id IS NULL THEN
+    RAISE EXCEPTION 'configured_exercises.workout_exercise_id cannot be null';
+  END IF;
 
-CREATE TRIGGER trg_workout_exercises_updated
-  BEFORE UPDATE ON workout_exercises
-  FOR EACH ROW EXECUTE FUNCTION set_updated_at_column();
+  SELECT we.training_plan_id INTO tp_uuid
+    FROM workout_exercises we
+    WHERE we.id = NEW.workout_exercise_id;
 
-CREATE INDEX idx_workout_exercises_workout ON workout_exercises (workout_id);
-CREATE INDEX idx_workout_exercises_exercise ON workout_exercises (exercise_id);
+  IF tp_uuid IS NULL THEN
+    RAISE EXCEPTION 'workout_exercise % not found or missing training_plan_id', NEW.workout_exercise_id;
+  END IF;
+
+  NEW.training_plan_id := tp_uuid;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_set_configured_exercise_training_plan
+  BEFORE INSERT OR UPDATE ON configured_exercises
+  FOR EACH ROW EXECUTE FUNCTION set_configured_exercise_training_plan();
+
+CREATE INDEX idx_configured_exercises_user ON configured_exercises (user_id);
+CREATE INDEX idx_configured_exercises_base_exercise ON configured_exercises (base_exercise_id);
+CREATE INDEX idx_configured_exercises_workout_exercise ON configured_exercises (workout_exercise_id);
+CREATE INDEX idx_configured_exercises_plan ON configured_exercises (training_plan_id);
 
 -- ============================
 -- PICCOLI INDICI UTILI PER PREVIEW/QUERY
 -- ============================
 CREATE INDEX idx_training_plans_active_start ON training_plans (start_date) WHERE status IN ('draft','active','published');
+
+-- Fine file
