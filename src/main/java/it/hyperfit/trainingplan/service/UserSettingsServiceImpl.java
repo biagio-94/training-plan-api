@@ -14,31 +14,16 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class UserSettingsServiceImpl implements UserSettingsService {
 
-    private final UserSettingsRepository userSettingsRepository;
-    private final UserSettingsMapper userSettingsMapper;
+    // private final UserSettingsRepository userSettingsRepository;
+    // private final UserSettingsMapper userSettingsMapper;
 
     @Override
-    @Transactional
     public UserSettingsDto getUserSettings(UUID userId) {
-        UserSettings settings = findOrCreateSettings(userId);
-        return userSettingsMapper.toDto(settings);
+        return null;
     }
 
     @Override
-    @Transactional
     public UserSettingsDto updateUserSettings(UUID userId, UserSettingsDto request) {
-        UserSettings settings = findOrCreateSettings(userId);
-        userSettingsMapper.updateEntityFromDto(request, settings);
-        UserSettings updatedSettings = userSettingsRepository.save(settings);
-        return userSettingsMapper.toDto(updatedSettings);
-    }
-
-    private UserSettings findOrCreateSettings(UUID userId) {
-        return userSettingsRepository.findById(userId)
-                .orElseGet(() -> {
-                    UserSettings newSettings = new UserSettings();
-                    newSettings.setUserId(userId);
-                    return userSettingsRepository.save(newSettings);
-                });
+        return null;
     }
 }

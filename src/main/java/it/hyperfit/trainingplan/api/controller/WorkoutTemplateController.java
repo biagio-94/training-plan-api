@@ -17,25 +17,25 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class WorkoutTemplateController {
 
-    private final WorkoutTemplateService workoutTemplateService;
+    // private final WorkoutTemplateService workoutTemplateService;
 
-    @PostMapping
-    public ResponseEntity<WorkoutTemplateDto> createWorkoutTemplate(@Valid @RequestBody CreateWorkoutTemplateRequest request) {
-        WorkoutTemplateDto createdTemplate = workoutTemplateService.createWorkoutTemplate(request);
-        return new ResponseEntity<>(createdTemplate, HttpStatus.CREATED);
-    }
+    // @PostMapping
+    // public ResponseEntity<WorkoutTemplateDto> createWorkoutTemplate(@Valid @RequestBody CreateWorkoutTemplateRequest request) {
+    //     WorkoutTemplateDto createdTemplate = workoutTemplateService.createWorkoutTemplate(request);
+    //     return new ResponseEntity<>(createdTemplate, HttpStatus.CREATED);
+    // }
 
-    @PostMapping("/{workoutTemplateId}/assign-prescriptions")
-    public ResponseEntity<WorkoutTemplateDto> assignPrescriptions(
-            @PathVariable UUID workoutTemplateId,
-            @Valid @RequestBody AssignPrescriptionsToWorkoutTemplateRequest request) {
-        WorkoutTemplateDto updatedTemplate = workoutTemplateService.assignPrescriptionsToWorkoutTemplate(workoutTemplateId, request);
-        return ResponseEntity.ok(updatedTemplate);
-    }
+    // @PostMapping("/{workoutTemplateId}/assign-prescriptions")
+    // public ResponseEntity<WorkoutTemplateDto> assignPrescriptions(
+    //         @PathVariable UUID workoutTemplateId,
+    //         @Valid @RequestBody AssignPrescriptionsToWorkoutTemplateRequest request) {
+    //     WorkoutTemplateDto updatedTemplate = workoutTemplateService.assignPrescriptionsToWorkoutTemplate(workoutTemplateId, request);
+    //     return ResponseEntity.ok(updatedTemplate);
+    // }
 
-    @DeleteMapping("/{workoutTemplateId}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteWorkoutTemplate(@PathVariable UUID workoutTemplateId) {
-        workoutTemplateService.deleteWorkoutTemplate(workoutTemplateId);
-    }
+    // @DeleteMapping("/{workoutTemplateId}")
+    // @ResponseStatus(HttpStatus.NO_CONTENT)
+    // public void deleteWorkoutTemplate(@PathVariable UUID workoutTemplateId) {
+    //     workoutTemplateService.deleteWorkoutTemplate(workoutTemplateId);
+    // }
 }

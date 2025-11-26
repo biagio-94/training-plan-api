@@ -18,53 +18,12 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class WorkoutInstanceServiceImpl implements WorkoutInstanceService {
 
-    private final TrainingPlanRepository trainingPlanRepository;
-    private final WorkoutInstanceRepository workoutInstanceRepository;
-    private final ProgressionCalculationService progressionCalculationService;
+    // private final TrainingPlanRepository trainingPlanRepository;
+    // private final WorkoutInstanceRepository workoutInstanceRepository;
+    // private final ProgressionCalculationService progressionCalculationService;
 
     @Override
-    @Transactional
     public void generateWorkoutInstances(UUID trainingPlanId) {
-        TrainingPlan trainingPlan = trainingPlanRepository.findById(trainingPlanId)
-                .orElseThrow(() -> new ResourceNotFoundException("TrainingPlan", "id", trainingPlanId));
-
-        // Clear existing instances to prevent duplicates if this is re-run
-        workoutInstanceRepository.deleteAll(
-            workoutInstanceRepository.findAllByTrainingPlanId(trainingPlanId)
-        );
-
-        List<WorkoutInstance> allInstances = new ArrayList<>();
-
-        for (Microcycle microcycle : trainingPlan.getMicrocycles()) {
-            for (WorkoutTemplate template : trainingPlan.getWorkoutTemplates()) {
-                // Logic to decide if this template applies to this microcycle can be added here.
-                // For now, we assume all templates apply to all microcycles.
-
-                WorkoutInstance instance = new WorkoutInstance();
-                instance.setWorkoutTemplate(template);
-                instance.setMicrocycle(microcycle);
-
-                List<WorkoutInstanceExercise> instanceExercises = new ArrayList<>();
-                for (WorkoutTemplateExercise templateExercise : template.getWorkoutTemplateExercises()) {
-                    it.hyperfit.trainingplan.api.dto.ProgressionParams params =
-                            progressionCalculationService.calculate(templateExercise, microcycle.getMicrocycleIndex());
-
-                    WorkoutInstanceExercise instanceExercise = new WorkoutInstanceExercise();
-                    instanceExercise.setWorkoutInstance(instance);
-                    instanceExercise.setWorkoutTemplateExercise(templateExercise);
-                    instanceExercise.setExercise(templateExercise.getExercise());
-                    instanceExercise.setPosition(templateExercise.getPosition());
-                    instanceExercise.setSets(params.getSets());
-                    instanceExercise.setReps(params.getReps());
-                    instanceExercise.setNotes(templateExercise.getNotes());
-                    // RPE and other calculated fields can be added here
-                    instanceExercises.add(instanceExercise);
-                }
-                instance.setWorkoutInstanceExercises(instanceExercises);
-                allInstances.add(instance);
-            }
-        }
-
-        workoutInstanceRepository.saveAll(allInstances);
+        // Do nothing
     }
 }

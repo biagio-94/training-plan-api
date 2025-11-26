@@ -18,5 +18,5 @@ public class TrainingPlanDto {
     private LocalDate startDate;
     private LocalDate endDate;
     private String status;
-    private List<MesoCycleDto> mesoCycles;
+    // private List<MesoCycleDto> mesoCycles;
 }

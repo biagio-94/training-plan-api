@@ -16,21 +16,21 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class UserSettingsController {
 
-    private final UserSettingsService userSettingsService;
+    // private final UserSettingsService userSettingsService;
 
-    @GetMapping
-    public ResponseEntity<UserSettingsDto> getUserSettings(@AuthenticationPrincipal UserDetails userDetails) {
-        UUID currentUserId = UUID.fromString(userDetails.getUsername());
-        UserSettingsDto settings = userSettingsService.getUserSettings(currentUserId);
-        return ResponseEntity.ok(settings);
-    }
+    // @GetMapping
+    // public ResponseEntity<UserSettingsDto> getUserSettings(@AuthenticationPrincipal UserDetails userDetails) {
+    //     UUID currentUserId = UUID.fromString(userDetails.getUsername());
+    //     UserSettingsDto settings = userSettingsService.getUserSettings(currentUserId);
+    //     return ResponseEntity.ok(settings);
+    // }
 
-    @PutMapping
-    public ResponseEntity<UserSettingsDto> updateUserSettings(
-            @AuthenticationPrincipal UserDetails userDetails,
-            @Valid @RequestBody UserSettingsDto request) {
-        UUID currentUserId = UUID.fromString(userDetails.getUsername());
-        UserSettingsDto updatedSettings = userSettingsService.updateUserSettings(currentUserId, request);
-        return ResponseEntity.ok(updatedSettings);
-    }
+    // @PutMapping
+    // public ResponseEntity<UserSettingsDto> updateUserSettings(
+    //         @AuthenticationPrincipal UserDetails userDetails,
+    //         @Valid @RequestBody UserSettingsDto request) {
+    //     UUID currentUserId = UUID.fromString(userDetails.getUsername());
+    //     UserSettingsDto updatedSettings = userSettingsService.updateUserSettings(currentUserId, request);
+    //     return ResponseEntity.ok(updatedSettings);
+    // }
 }

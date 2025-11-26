@@ -24,70 +24,33 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class MesoCycleServiceImpl implements MesoCycleService {
 
-    private final MesoCycleRepository mesoCycleRepository;
-    private final WorkoutRepository workoutRepository;
-    private final TrainingPlanRepository trainingPlanRepository;
-    private final MesoCycleMapper mesoCycleMapper;
+    // private final MesoCycleRepository mesoCycleRepository;
+    // private final WorkoutRepository workoutRepository;
+    // private final TrainingPlanRepository trainingPlanRepository;
+    // private final MesoCycleMapper mesoCycleMapper;
 
-    @Transactional
+    @Override
     public List<MesoCycleDto> replaceMesoCycles(UUID trainingPlanId, List<CreateMesoCycleRequest> request) {
-        TrainingPlan trainingPlan = trainingPlanRepository.findById(trainingPlanId)
-                .orElseThrow(() -> new ResourceNotFoundException("TrainingPlan not found with id: " + trainingPlanId));
-
-        mesoCycleRepository.deleteByTrainingPlanId(trainingPlanId);
-
-        List<MesoCycle> mesoCycles = request.stream()
-                .map(mesoCycleMapper::toEntity)
-                .peek(mesoCycle -> mesoCycle.setTrainingPlan(trainingPlan))
-                .collect(Collectors.toList());
-
-        mesoCycleRepository.saveAll(mesoCycles);
-
-        return mesoCycles.stream()
-                .map(mesoCycleMapper::toDto)
-                .collect(Collectors.toList());
+        return null;
     }
 
-    @Transactional
+    @Override
     public MesoCycleDto createMesoCycle(UUID trainingPlanId, CreateMesoCycleRequest request) {
-        TrainingPlan trainingPlan = trainingPlanRepository.findById(trainingPlanId)
-                .orElseThrow(() -> new ResourceNotFoundException("TrainingPlan not found with id: " + trainingPlanId));
-
-        MesoCycle mesoCycle = mesoCycleMapper.toEntity(request);
-        mesoCycle.setTrainingPlan(trainingPlan);
-
-        MesoCycle savedMesoCycle = mesoCycleRepository.save(mesoCycle);
-        return mesoCycleMapper.toDto(savedMesoCycle);
+        return null;
     }
 
-    @Transactional
+    @Override
     public MesoCycleDto patchMesoCycle(UUID mesoCycleId, UpdateMesoCycleRequest request) {
-        MesoCycle mesoCycle = mesoCycleRepository.findById(mesoCycleId)
-                .orElseThrow(() -> new ResourceNotFoundException("MesoCycle not found with id: " + mesoCycleId));
-
-        mesoCycleMapper.updateEntityFromDto(request, mesoCycle);
-
-        MesoCycle updatedMesoCycle = mesoCycleRepository.save(mesoCycle);
-        return mesoCycleMapper.toDto(updatedMesoCycle);
+        return null;
     }
 
-    @Transactional
+    @Override
     public void deleteMesoCycle(UUID mesoCycleId) {
-        mesoCycleRepository.deleteById(mesoCycleId);
+        // Do nothing
     }
 
-    @Transactional
+    @Override
     public MesoCycleDto assignWorkoutsToMesoCycle(UUID mesoCycleId, List<UUID> workoutIds) {
-        MesoCycle mesoCycle = mesoCycleRepository.findById(mesoCycleId)
-                .orElseThrow(() -> new ResourceNotFoundException("MesoCycle not found with id: " + mesoCycleId));
-
-        List<Workout> workouts = workoutRepository.findAllById(workoutIds);
-        workouts.forEach(workout -> workout.setMesoCycle(mesoCycle));
-
-        mesoCycle.getWorkouts().clear();
-        mesoCycle.getWorkouts().addAll(workouts);
-
-        MesoCycle updatedMesoCycle = mesoCycleRepository.save(mesoCycle);
-        return mesoCycleMapper.toDto(updatedMesoCycle);
+        return null;
     }
 }

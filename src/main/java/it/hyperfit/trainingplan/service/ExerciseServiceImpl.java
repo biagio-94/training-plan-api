@@ -23,51 +23,11 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ExerciseServiceImpl implements ExerciseService {
 
-    private final ExerciseRepository exerciseRepository;
-    private final ExerciseMapper exerciseMapper;
+    // private final ExerciseRepository exerciseRepository;
+    // private final ExerciseMapper exerciseMapper;
 
     @Override
-    @Transactional(readOnly = true)
     public PaginatedExercisesDto searchPublicExercises(String q, List<String> muscleGroups, String equipment, String difficulty, Pageable pageable) {
-
-        Specification<Exercise> spec = (root, query, cb) -> {
-            List<Predicate> predicates = new ArrayList<>();
-
-            if (StringUtils.hasText(q)) {
-                String pattern = "%" + q.toLowerCase() + "%";
-                predicates.add(cb.or(
-                    cb.like(cb.lower(root.get("name")), pattern),
-                    cb.like(cb.lower(root.get("description")), pattern)
-                ));
-            }
-
-            if (StringUtils.hasText(difficulty)) {
-                try {
-                    ExerciseDifficulty diffEnum = ExerciseDifficulty.valueOf(difficulty.toLowerCase());
-                    predicates.add(cb.equal(root.get("difficulty"), diffEnum));
-                } catch (IllegalArgumentException e) {
-                    // Ignore invalid difficulty values
-                }
-            }
-
-            // Note: Filtering by array contents (muscleGroups, equipment) with standard JPA Specification
-            // is complex and often requires database-specific functions. This is a known limitation.
-            // A more robust solution would involve using a native query or a library like Hypersistence Utils.
-
-            return cb.and(predicates.toArray(new Predicate[0]));
-        };
-
-        Page<Exercise> exercisePage = exerciseRepository.findAll(spec, pageable);
-
-        List<ExerciseDto> exerciseDtos = exercisePage.getContent().stream()
-                .map(exerciseMapper::toDto)
-                .collect(Collectors.toList());
-
-        return new PaginatedExercisesDto(
-                exercisePage.getNumber(),
-                exercisePage.getSize(),
-                exercisePage.getTotalElements(),
-                exerciseDtos
-        );
+        return null;
     }
 }
