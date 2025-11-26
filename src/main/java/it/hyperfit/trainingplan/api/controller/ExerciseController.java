@@ -18,19 +18,19 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ExerciseController {
 
-    private final ExerciseService exerciseService;
+    // private final ExerciseService exerciseService;
 
-    @GetMapping
-    public ResponseEntity<PaginatedExercisesDto> searchPublicExercises(
-            @RequestParam(required = false) String q,
-            @RequestParam(required = false) List<String> muscleGroups,
-            @RequestParam(required = false) String equipment,
-            @RequestParam(required = false) String difficulty,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int pageSize) {
+    // @GetMapping
+    // public ResponseEntity<PaginatedExercisesDto> searchPublicExercises(
+    //         @RequestParam(required = false) String q,
+    //         @RequestParam(required = false) List<String> muscleGroups,
+    //         @RequestParam(required = false) String equipment,
+    //         @RequestParam(required = false) String difficulty,
+    //         @RequestParam(defaultValue = "0") int page,
+    //         @RequestParam(defaultValue = "20") int pageSize) {
 
-        Pageable pageable = PageRequest.of(page, pageSize);
-        PaginatedExercisesDto result = exerciseService.searchPublicExercises(q, muscleGroups, equipment, difficulty, pageable);
-        return ResponseEntity.ok(result);
-    }
+    //     Pageable pageable = PageRequest.of(page, pageSize);
+    //     PaginatedExercisesDto result = exerciseService.searchPublicExercises(q, muscleGroups, equipment, difficulty, pageable);
+    //     return ResponseEntity.ok(result);
+    // }
 }

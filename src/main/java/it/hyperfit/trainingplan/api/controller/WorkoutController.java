@@ -15,13 +15,13 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class WorkoutController {
 
-    private final WorkoutService workoutService;
+    // private final WorkoutService workoutService;
 
-    @PutMapping("/{workoutId}")
-    public ResponseEntity<WorkoutDto> updateWorkout(
-            @PathVariable UUID workoutId,
-            @Valid @RequestBody UpdateWorkoutRequest request) {
-        WorkoutDto updatedWorkout = workoutService.updateWorkout(workoutId, request);
-        return ResponseEntity.ok(updatedWorkout);
-    }
+    // @PutMapping("/{workoutId}")
+    // public ResponseEntity<WorkoutDto> updateWorkout(
+    //         @PathVariable UUID workoutId,
+    //         @Valid @RequestBody UpdateWorkoutRequest request) {
+    //     WorkoutDto updatedWorkout = workoutService.updateWorkout(workoutId, request);
+    //     return ResponseEntity.ok(updatedWorkout);
+    // }
 }

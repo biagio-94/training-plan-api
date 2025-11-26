@@ -27,63 +27,26 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ProgressionServiceImpl implements ProgressionService {
 
-    private final ConfiguredExerciseRepository configuredExerciseRepository;
-    private final ProgressionRuleRepository progressionRuleRepository;
-    private final ProgressionTypeRepository progressionTypeRepository;
-    private final PrescriptionMapper prescriptionMapper;
-    private final ProgressionRuleMapper progressionRuleMapper;
-    private final ProgressionTypeMapper progressionTypeMapper;
-    private final ObjectMapper objectMapper;
+    // private final ConfiguredExerciseRepository configuredExerciseRepository;
+    // private final ProgressionRuleRepository progressionRuleRepository;
+    // private final ProgressionTypeRepository progressionTypeRepository;
+    // private final PrescriptionMapper prescriptionMapper;
+    // private final ProgressionRuleMapper progressionRuleMapper;
+    // private final ProgressionTypeMapper progressionTypeMapper;
+    // private final ObjectMapper objectMapper;
 
     @Override
-    @Transactional
     public PrescriptionDto createPrescription(CreatePrescriptionRequest request) {
-        ConfiguredExercise configuredExercise = prescriptionMapper.toEntity(request);
-        ConfiguredExercise savedExercise = configuredExerciseRepository.save(configuredExercise);
-
-        if (request.getRules() != null && !request.getRules().isEmpty()) {
-            List<ProgressionRule> rules = request.getRules().stream()
-                .map(progressionRuleMapper::toEntity)
-                .peek(rule -> {
-                    rule.setTargetId(savedExercise.getId().toString());
-                    rule.setTargetTable(ConfiguredExercise.TABLE_NAME);
-                })
-                .collect(Collectors.toList());
-            progressionRuleRepository.saveAll(rules);
-
-            try {
-                String progressionDataJson = objectMapper.writeValueAsString(request.getRules());
-                savedExercise.setProgressionData(progressionDataJson);
-                configuredExerciseRepository.save(savedExercise);
-            } catch (JsonProcessingException e) {
-                throw new RuntimeException("Error serializing progression rules", e);
-            }
-        }
-
-        return prescriptionMapper.toDto(savedExercise);
+        return null;
     }
 
     @Override
-    @Transactional(readOnly = true)
     public List<ProgressionTypeDto> getProgressionTypes() {
-        List<ProgressionType> progressionTypes = progressionTypeRepository.findAll();
-        return progressionTypes.stream()
-                .map(progressionTypeMapper::toDto)
-                .collect(Collectors.toList());
+        return null;
     }
 
     @Override
-    @Transactional
     public void deletePrescription(UUID prescriptionId) {
-        ConfiguredExercise exercise = configuredExerciseRepository.findById(prescriptionId)
-            .orElseThrow(() -> new ResourceNotFoundException("ConfiguredExercise", "id", prescriptionId));
-
-        List<ProgressionRule> rules = progressionRuleRepository.findByTargetTableAndTargetId(
-            ConfiguredExercise.TABLE_NAME,
-            prescriptionId.toString()
-        );
-        progressionRuleRepository.deleteAll(rules);
-
-        configuredExerciseRepository.delete(exercise);
+        // Do nothing
     }
 }

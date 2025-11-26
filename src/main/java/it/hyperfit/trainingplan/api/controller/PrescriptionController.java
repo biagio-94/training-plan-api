@@ -16,17 +16,17 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class PrescriptionController {
 
-    private final ProgressionService progressionService;
+    // private final ProgressionService progressionService;
 
-    @PostMapping
-    public ResponseEntity<PrescriptionDto> createPrescription(@Valid @RequestBody CreatePrescriptionRequest request) {
-        PrescriptionDto createdPrescription = progressionService.createPrescription(request);
-        return new ResponseEntity<>(createdPrescription, HttpStatus.CREATED);
-    }
+    // @PostMapping
+    // public ResponseEntity<PrescriptionDto> createPrescription(@Valid @RequestBody CreatePrescriptionRequest request) {
+    //     PrescriptionDto createdPrescription = progressionService.createPrescription(request);
+    //     return new ResponseEntity<>(createdPrescription, HttpStatus.CREATED);
+    // }
 
-    @DeleteMapping("/{prescriptionId}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deletePrescription(@PathVariable UUID prescriptionId) {
-        progressionService.deletePrescription(prescriptionId);
-    }
+    // @DeleteMapping("/{prescriptionId}")
+    // @ResponseStatus(HttpStatus.NO_CONTENT)
+    // public void deletePrescription(@PathVariable UUID prescriptionId) {
+    //     progressionService.deletePrescription(prescriptionId);
+    // }
 }

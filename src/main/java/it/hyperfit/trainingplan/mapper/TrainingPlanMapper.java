@@ -10,7 +10,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
-@Mapper(componentModel = "spring", uses = {MesoCycleMapper.class})
+@Mapper(componentModel = "spring")
 public interface TrainingPlanMapper {
 
     TrainingPlan toEntity(StartTrainingPlanRequest request);

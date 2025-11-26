@@ -15,11 +15,11 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ProgressionTypeController {
 
-    private final ProgressionService progressionService;
+    // private final ProgressionService progressionService;
 
-    @GetMapping
-    public ResponseEntity<List<ProgressionTypeDto>> getProgressionTypes() {
-        List<ProgressionTypeDto> progressionTypes = progressionService.getProgressionTypes();
-        return ResponseEntity.ok(progressionTypes);
-    }
+    // @GetMapping
+    // public ResponseEntity<List<ProgressionTypeDto>> getProgressionTypes() {
+    //     List<ProgressionTypeDto> progressionTypes = progressionService.getProgressionTypes();
+    //     return ResponseEntity.ok(progressionTypes);
+    // }
 }

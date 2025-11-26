@@ -19,43 +19,43 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class MesoCycleController {
 
-    private final MesoCycleService mesoCycleService;
+    // private final MesoCycleService mesoCycleService;
 
-    @PutMapping("/training-plans/{trainingPlanId}/mesocycles")
-    public ResponseEntity<List<MesoCycleDto>> replaceMesoCycles(
-            @PathVariable UUID trainingPlanId,
-            @Valid @RequestBody List<CreateMesoCycleRequest> request) {
-        List<MesoCycleDto> updatedPhases = mesoCycleService.replaceMesoCycles(trainingPlanId, request);
-        return ResponseEntity.ok(updatedPhases);
-    }
+    // @PutMapping("/training-plans/{trainingPlanId}/mesocycles")
+    // public ResponseEntity<List<MesoCycleDto>> replaceMesoCycles(
+    //         @PathVariable UUID trainingPlanId,
+    //         @Valid @RequestBody List<CreateMesoCycleRequest> request) {
+    //     List<MesoCycleDto> updatedPhases = mesoCycleService.replaceMesoCycles(trainingPlanId, request);
+    //     return ResponseEntity.ok(updatedPhases);
+    // }
 
-    @PostMapping("/training-plans/{trainingPlanId}/mesocycles")
-    public ResponseEntity<MesoCycleDto> createMesoCycle(
-            @PathVariable UUID trainingPlanId,
-            @Valid @RequestBody CreateMesoCycleRequest request) {
-        MesoCycleDto createdPhase = mesoCycleService.createMesoCycle(trainingPlanId, request);
-        return new ResponseEntity<>(createdPhase, HttpStatus.CREATED);
-    }
+    // @PostMapping("/training-plans/{trainingPlanId}/mesocycles")
+    // public ResponseEntity<MesoCycleDto> createMesoCycle(
+    //         @PathVariable UUID trainingPlanId,
+    //         @Valid @RequestBody CreateMesoCycleRequest request) {
+    //     MesoCycleDto createdPhase = mesoCycleService.createMesoCycle(trainingPlanId, request);
+    //     return new ResponseEntity<>(createdPhase, HttpStatus.CREATED);
+    // }
 
-    @PatchMapping("/{mesoCycleId}")
-    public ResponseEntity<MesoCycleDto> patchMesoCycle(
-            @PathVariable UUID mesoCycleId,
-            @Valid @RequestBody UpdateMesoCycleRequest request) {
-        MesoCycleDto updatedPhase = mesoCycleService.patchMesoCycle(mesoCycleId, request);
-        return ResponseEntity.ok(updatedPhase);
-    }
+    // @PatchMapping("/{mesoCycleId}")
+    // public ResponseEntity<MesoCycleDto> patchMesaCycle(
+    //         @PathVariable UUID mesoCycleId,
+    //         @Valid @RequestBody UpdateMesoCycleRequest request) {
+    //     MesoCycleDto updatedPhase = mesoCycleService.patchMesoCycle(mesoCycleId, request);
+    //     return ResponseEntity.ok(updatedPhase);
+    // }
 
-    @DeleteMapping("/{mesoCycleId}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteMesoCycle(@PathVariable UUID mesoCycleId) {
-        mesoCycleService.deleteMesoCycle(mesoCycleId);
-    }
+    // @DeleteMapping("/{mesoCycleId}")
+    // @ResponseStatus(HttpStatus.NO_CONTENT)
+    // public void deleteMesoCycle(@PathVariable UUID mesoCycleId) {
+    //     mesoCycleService.deleteMesoCycle(mesoCycleId);
+    // }
 
-    @PostMapping("/{mesoCycleId}/workouts")
-    public ResponseEntity<MesoCycleDto> assignWorkoutsToMesoCycle(
-            @PathVariable UUID mesoCycleId,
-            @RequestBody AssignWorkoutsRequest request) {
-        MesoCycleDto updatedMesoCycle = mesoCycleService.assignWorkoutsToMesoCycle(mesoCycleId, request.getWorkoutIds());
-        return ResponseEntity.ok(updatedMesoCycle);
-    }
+    // @PostMapping("/{mesoCycleId}/workouts")
+    // public ResponseEntity<MesoCycleDto> assignWorkoutsToMesoCycle(
+    //         @PathVariable UUID mesoCycleId,
+    //         @RequestBody AssignWorkoutsRequest request) {
+    //     MesoCycleDto updatedMesoCycle = mesoCycleService.assignWorkoutsToMesoCycle(mesoCycleId, request.getWorkoutIds());
+    //     return ResponseEntity.ok(updatedMesoCycle);
+    // }
 }

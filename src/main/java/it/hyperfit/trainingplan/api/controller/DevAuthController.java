@@ -20,23 +20,23 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class DevAuthController {
 
-    private final JwtEncoder jwtEncoder;
+    // private final JwtEncoder jwtEncoder;
 
-    @GetMapping("/dev/token")
-    public Map<String, String> generateToken(@RequestParam(required = false) String userId) {
-        UUID uid = (userId == null || userId.isBlank()) ? UUID.randomUUID() : UUID.fromString(userId);
+    // @GetMapping("/dev/token")
+    // public Map<String, String> generateToken(@RequestParam(required = false) String userId) {
+    //     UUID uid = (userId == null || userId.isBlank()) ? UUID.randomUUID() : UUID.fromString(userId);
 
-        Instant now = Instant.now();
-        JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer("self")
-                .issuedAt(now)
-                .expiresAt(now.plus(1, ChronoUnit.HOURS))
-                .subject(uid.toString())
-                .claim("roles", List.of("TRAINER")) // Default role for dev token
-                .build();
+    //     Instant now = Instant.now();
+    //     JwtClaimsSet claims = JwtClaimsSet.builder()
+    //             .issuer("self")
+    //             .issuedAt(now)
+    //             .expiresAt(now.plus(1, ChronoUnit.HOURS))
+    //             .subject(uid.toString())
+    //             .claim("roles", List.of("TRAINER")) // Default role for dev token
+    //             .build();
 
-        String token = this.jwtEncoder.encode(JwtEncoderParameters.from(claims)).getTokenValue();
+    //     String token = this.jwtEncoder.encode(JwtEncoderParameters.from(claims)).getTokenValue();
 
-        return Map.of("token", token, "userId", uid.toString());
-    }
+    //     return Map.of("token", token, "userId", uid.toString());
+    // }
 }
